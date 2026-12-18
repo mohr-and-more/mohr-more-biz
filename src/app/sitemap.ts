@@ -52,9 +52,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/referenzen/handwerk`, ...monthly(0.7) },
     { url: `${SITE.url}/referenzen/logistik`, ...monthly(0.7) },
 
-    // DE — Über-uns und Design-Rollout (MMB-470, Sub 2), eigene Canonicals
-    { url: `${SITE.url}/de`, ...weekly(0.8) },
-    { url: `${SITE.url}/de/ueber-uns`, ...monthly(0.6) },
+    // DE — Über uns (ehemals /de/ueber-uns, dorthin leitet die alte URL um)
+    { url: `${SITE.url}/ueber-uns`, ...monthly(0.6) },
 
     // EN — mirrors
     { url: `${SITE.url}/en`, ...weekly(1.0) },

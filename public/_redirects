@@ -1,4 +1,14 @@
 # Dauerhafte Umzüge: 301, damit Suchmaschinen die alte URL ersetzen
 # statt sie dauerhaft als „temporär" mitzuführen.
-/ueber-uns	/de/ueber-uns	301
+/stage/kontakt	/kontakt	301
+/stage/zero-humans/team	/zero-humans/team	301
+/stage/zero-humans	/zero-humans	301
+/stage/ki-entwicklung	/ki-entwicklung	301
+/stage/ueber-uns	/ueber-uns	301
+/stage/*	/	301
+/stage	/	301
+/de/ueber-uns	/ueber-uns	301
 /en/imprint	/en/legal	301
+
+# /de ist ein Alias der Marken-Startseite; nur noch / ist kanonisch
+/de	/	301
