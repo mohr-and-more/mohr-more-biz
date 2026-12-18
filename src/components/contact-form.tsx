@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState, FormEvent } from "react";
 import { translations, type Lang } from "@/lib/i18n";
 import { contactEndpoint } from "@/lib/contact-endpoint";
+import {
+  applyPrefill,
+  checkMessageLength,
+  readPrefill,
+  stripPrefill,
+} from "@/components/contact-prefill";
 
 /**
  * Gemeinsames Kontaktformular für /kontakt (DE) und /en/contact (EN).
@@ -19,7 +25,6 @@ import { contactEndpoint } from "@/lib/contact-endpoint";
  */
 
 export type ContactIconName = "phone" | "mail" | "calendar" | "send" | "check" | "alert";
-
 export function ContactIcon({ name, size = 22 }: { name: ContactIconName; size?: number }) {
   const props = {
     width: size,
@@ -125,21 +130,10 @@ export function ContactForm({ lang }: { lang: Lang }) {
   // Prefill aus ?betreff=/?quelle= (DE) bzw. ?subject=/?source= (EN).
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const subject = params.get("betreff") ?? params.get("subject");
-    const source = params.get("quelle") ?? params.get("source");
-    if (!subject && !source) return;
+    const prefill = readPrefill(window.location.search, window.location.pathname, lang);
     const msg = messageRef.current;
-    if (!msg) return;
-    const resolvedSubject = subject ?? (lang === "en" ? "Inquiry" : "Anfrage");
-    const resolvedSource = source ?? window.location.pathname;
-    const prefix =
-      lang === "en"
-        ? `Subject: ${resolvedSubject}\nSource: ${resolvedSource}\n\n`
-        : `Betreff: ${resolvedSubject}\nQuelle: ${resolvedSource}\n\n`;
-    if (!msg.value.startsWith(prefix.slice(0, 12))) {
-      msg.value = prefix + msg.value;
-    }
+    if (!prefill || !msg) return;
+    msg.value = applyPrefill(msg.value, prefill.prefix);
   }, [lang]);
 
   /** Clientseitige Validierung — der Server validiert zusätzlich. */
@@ -153,8 +147,9 @@ export function ContactForm({ lang }: { lang: Lang }) {
     if (!name) next.name = t.errorRequired[lang];
     if (!email) next.email = t.errorRequired[lang];
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) next.email = t.errorEmail[lang];
-    if (!message) next.message = t.errorRequired[lang];
-    else if (message.length < 20) next.message = t.errorMinLen[lang];
+    const messageError = checkMessageLength(message);
+    if (messageError === "required") next.message = t.errorRequired[lang];
+    else if (messageError === "tooShort") next.message = t.errorMinLen[lang];
     if (!consent) next.consent = t.errorConsent[lang];
 
     return Object.keys(next).length > 0 ? next : null;
@@ -164,6 +159,19 @@ export function ContactForm({ lang }: { lang: Lang }) {
     event.preventDefault();
     const form = event.currentTarget;
     const fd = new FormData(form);
+
+    // Betreff/Quelle als Felder senden und den sichtbaren Vorspann vorher
+    // abtrennen. Sonst zählt er als Nachricht und steht doppelt in der E-Mail.
+    if (typeof window !== "undefined") {
+      const prefill = readPrefill(window.location.search, window.location.pathname, lang);
+      if (prefill) {
+        if (prefill.subject) fd.set("betreff", prefill.subject);
+        if (prefill.source) fd.set("quelle", prefill.source);
+        fd.set("message", stripPrefill(String(fd.get("message") ?? ""), prefill.prefix));
+      }
+      fd.set("page", window.location.pathname);
+    }
+    fd.set("lang", lang);
 
     const validationErrors = clientValidate(fd);
     if (validationErrors) {
@@ -181,17 +189,6 @@ export function ContactForm({ lang }: { lang: Lang }) {
     setStatus("submitting");
     setErrorMsg("");
     setFallbackHref("");
-
-    // Betreff/Quelle aus der URL in den Datenstrom übernehmen.
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const subject = params.get("betreff") ?? params.get("subject");
-      const source = params.get("quelle") ?? params.get("source");
-      if (subject) fd.set("betreff", subject);
-      if (source) fd.set("quelle", source);
-      fd.set("page", window.location.pathname);
-    }
-    fd.set("lang", lang);
 
     try {
       const res = await fetch(contactEndpoint(), { method: "POST", body: fd });
@@ -212,7 +209,7 @@ export function ContactForm({ lang }: { lang: Lang }) {
               ? t.errorNetwork[lang]
               : t.errorGeneric[lang]
         );
-        setFallbackHref(buildFallbackMailto(new FormData(form), lang));
+        setFallbackHref(buildFallbackMailto(fd, lang));
         return;
       }
       setStatus("success");
@@ -220,7 +217,7 @@ export function ContactForm({ lang }: { lang: Lang }) {
     } catch {
       setStatus("error");
       setErrorMsg(t.errorNetwork[lang]);
-      setFallbackHref(buildFallbackMailto(new FormData(form), lang));
+      setFallbackHref(buildFallbackMailto(fd, lang));
     }
   }
 
