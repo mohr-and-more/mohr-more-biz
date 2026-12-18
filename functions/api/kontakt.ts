@@ -143,6 +143,7 @@ function jsonResponse(body: unknown, status: number, headers?: Record<string, st
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      "access-control-allow-origin": "*",
       ...(headers ?? {}),
     },
   });
@@ -360,19 +361,16 @@ async function handlePost(
     else await alert;
   }
 
-  const headers = { "access-control-allow-origin": "*" };
-
   if (result.ok) {
     return jsonResponse(
       { ok: true, id, delivery, archived: archive.stored },
-      200,
-      headers
+      200
     );
   }
 
   // Zustellung gescheitert — aber die Anfrage ist gespeichert.
   if (archive.stored) {
-    return jsonResponse({ ok: true, id, delivery: "queued", archived: true }, 200, headers);
+    return jsonResponse({ ok: true, id, delivery: "queued", archived: true }, 200);
   }
 
   // Nichts hat funktioniert: der Client bekommt einen mailto:-Ausweg angeboten.
@@ -383,8 +381,7 @@ async function handlePost(
       retained: false,
       id,
     },
-    status,
-    headers
+    status
   );
 }
 
