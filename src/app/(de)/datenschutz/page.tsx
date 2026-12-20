@@ -23,6 +23,14 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     title: "Datenschutzerklärung — MOHR & MORE",
     description: "Datenschutzerklärung der MOHR & MORE Business.",
+    images: [
+      {
+        url: `${SITE.url}/og-image.webp`,
+        width: 1200,
+        height: 630,
+        alt: "MOHR & MORE Datenschutzerklärung",
+      },
+    ],
   },
   robots: {
     index: false,
@@ -235,8 +243,8 @@ export default function Page() {
                 diesen Diensten statt, solange Sie nicht auf einen Link klicken.
               </p>
               <p>
-                Wenn Sie einem Link zu LinkedIn folgen, gelten die 
-                Datenschutzbestimmungen von LinkedIn. Bitte informieren Sie sich 
+                Wenn Sie einem Link zu LinkedIn folgen, gelten die Datenschutzbestimmungen 
+                von LinkedIn. Bitte informieren Sie sich 
                 auf der jeweiligen Plattform über den Umgang mit Ihren Daten:
               </p>
               <ul className="mt-2 list-inside list-disc space-y-1">
@@ -322,13 +330,13 @@ export default function Page() {
         <div className="mt-16 flex flex-wrap gap-6 border-t border-[var(--border)] pt-8">
           <a 
             href="/impressum" 
-            className="font-mono text-sm text-[var(--accent)] hover:underline"
+            className="font-mono text-sm text-[var(--accent)] hover:underline" 
           >
             → Impressum
           </a>
           <a 
             href="/" 
-            className="font-mono text-sm text-[var(--text-secondary)] hover:text-[var(--text)]"
+            className="font-mono text-sm text-[var(--text-secondary)] hover:text-[var(--text)]" 
           >
             → Startseite
           </a>

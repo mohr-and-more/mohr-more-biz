@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "../globals.css";
 import { ClientLayout } from "@/components/client-layout";
 import { FontStylesheets } from "@/components/font-stylesheets";
+import { SITE } from "@/data/services";
 
 /**
  * German root layout.
@@ -24,12 +25,21 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://mohr-more.biz",
     siteName: "MOHR & MORE BUSINESS",
+    images: [
+      {
+        url: `${SITE.url}/og-image.webp`,
+        width: 1200,
+        height: 630,
+        alt: "MOHR & MORE BUSINESS",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "MOHR & MORE BUSINESS — Eigene Firmen, ein System",
     description:
       "Eigene Firmen, betrieben mit dem Zero-Human-Company-Rahmen von Zeronomy.tech.",
+    images: [`${SITE.url}/og-image.webp`],
   },
   robots: "index, follow",
   icons: { icon: "/favicon.ico" },

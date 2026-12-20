@@ -11,6 +11,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: "How-To — Paperclip | MOHR & MORE",
     description: "Gebrauchsanleitung für Paperclip — die KI-Agenten-Orchestrierungsplattform",
+    images: [
+      {
+        url: "https://mohr-more.biz/og-image.webp",
+        width: 1200,
+        height: 630,
+        alt: "MOHR & MORE How-To",
+      },
+    ],
   },
 };
 

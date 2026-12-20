@@ -12,12 +12,21 @@ export const metadata: Metadata = {
     url: "https://mohr-more.biz/lazy-code",
     siteName: "MOHR & MORE",
     type: "website",
+    images: [
+      {
+        url: "https://mohr-more.biz/og-image.webp",
+        width: 1200,
+        height: 630,
+        alt: "MOHR & MORE Lazy Code",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Sparte Development — Lazy Code ⋮ MOHR & MORE",
     description:
       "Full-stack development from Cologne. MVPs, web apps, API systems, cloud architecture.",
+    images: ["https://mohr-more.biz/og-image.webp"],
   },
   robots: "index, follow",
 };

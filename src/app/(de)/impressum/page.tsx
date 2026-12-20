@@ -23,6 +23,14 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     title: "Impressum — MOHR & MORE",
     description: "Impressum und rechtliche Informationen der MOHR & MORE Business.",
+    images: [
+      {
+        url: `${SITE.url}/og-image.webp`,
+        width: 1200,
+        height: 630,
+        alt: "MOHR & MORE Impressum",
+      },
+    ],
   },
   robots: {
     index: false,
@@ -172,8 +180,8 @@ export default function Page() {
                 <a 
                   href="https://ec.europa.eu/consumers/odr/" 
                   target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-[var(--accent)] hover:underline"
+                  rel="noopener noreferrer" 
+                  className="text-[var(--accent)] hover:underline" 
                 >
                   https://ec.europa.eu/consumers/odr/
                 </a>
@@ -193,13 +201,13 @@ export default function Page() {
         <div className="mt-16 flex flex-wrap gap-6 border-t border-[var(--border)] pt-8">
           <a 
             href="/datenschutz" 
-            className="font-mono text-sm text-[var(--accent)] hover:underline"
+            className="font-mono text-sm text-[var(--accent)] hover:underline" 
           >
             → Datenschutzerklärung
           </a>
           <a 
             href="/" 
-            className="font-mono text-sm text-[var(--text-secondary)] hover:text-[var(--text)]"
+            className="font-mono text-sm text-[var(--text-secondary)] hover:text-[var(--text)]" 
           >
             → Startseite
           </a>
