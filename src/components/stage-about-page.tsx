@@ -1,4 +1,4 @@
-import { GROUP_FIRMS, STAGE_DATA } from "@/components/stage-data";
+import { GROUP_FIRMS, STAGE_DATA, ZERONOMY_URL } from "@/components/stage-data";
 import {
   StageBranchCard,
   StageCrumbs,
@@ -150,8 +150,17 @@ export function StageAboutPage() {
               <p className="stage-hero__intro">
                 MOHR &amp; MORE ist eine Gruppe eigener Firmen. Gregor Mohr und Gunnar Mohr führen
                 das Unternehmen; {STAGE_DATA.agentCount} KI-Agenten in{" "}
-                {STAGE_DATA.departments.length} Abteilungen betreiben den laufenden Betrieb.
-                Kritische Entscheidungen bleiben bei den Menschen.
+                {STAGE_DATA.departments.length} Abteilungen betreiben den laufenden Betrieb. Möglich
+                macht das der Zero-Human-Company-Rahmen von{" "}
+                <a
+                  href={ZERONOMY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="stage-inline-link"
+                >
+                  Zeronomy.tech
+                </a>
+                . Kritische Entscheidungen bleiben bei den Menschen.
               </p>
               <div className="stage-hero__actions">
                 <a href="/kontakt" className="mm-btn mm-btn-primary">

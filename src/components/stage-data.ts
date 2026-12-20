@@ -45,6 +45,9 @@ function summarizeAgents() {
 
 export const STAGE_DATA = summarizeAgents();
 
+/** Die Firma hinter der Zero Human Company — eigene Seite, eigene Domain. */
+export const ZERONOMY_URL = "https://zeronomy.tech";
+
 export type GroupFirm = { name: string; field: string; url?: string };
 
 /** Eigene Firmen der Gruppe — dieselbe Liste wie im Abschnitt „Die Gruppe“ auf der Startseite. */
@@ -66,7 +69,7 @@ export type StagePageLink = {
 /** Unterseiten der Startseite — eine Quelle für die Fußzeile. */
 export const STAGE_PAGES: StagePageLink[] = [
   { href: "/ueber-uns", label: "Über uns" },
-  { href: "/zero-humans", label: "Zero Humans" },
+  { href: "/zero-humans", label: "Zero Human Company" },
   { href: "/zero-humans/team", label: "KI-Team" },
   { href: "/ki-entwicklung", label: "KI Entwicklung" },
   { href: "/kontakt", label: "Kontakt" },

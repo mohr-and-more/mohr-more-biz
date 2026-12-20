@@ -327,6 +327,7 @@
 
 .stage-term__bar-end {
   margin-left: auto;
+  white-space: nowrap;
 }
 
 .stage-term__bar-end--accent {
@@ -828,6 +829,44 @@
   margin: 0;
   max-width: 62ch;
   color: var(--mm-color-muted);
+}
+
+/* ── Brücke: Dach, Rahmen, Herkunft ────────────────────────────────────── */
+
+.stage-origin {
+  padding: clamp(var(--mm-space-6), 4vw, var(--mm-space-10));
+  display: grid;
+  gap: clamp(var(--mm-space-6), 4vw, var(--mm-space-10));
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .stage-origin {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+.stage-origin__copy {
+  display: grid;
+  gap: var(--mm-space-4);
+  justify-items: start;
+}
+
+.stage-origin__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 1rem + 1.8vw, 2.3rem);
+  line-height: 1;
+}
+
+.stage-origin__copy p {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--mm-color-muted);
+  line-height: 1.65;
+}
+
+.stage-origin__copy strong {
+  color: var(--mm-color-text);
 }
 
 /* ── Responsiv ─────────────────────────────────────────────────────────── */

@@ -34,7 +34,7 @@ const MANIFEST = [
   {
     tag: "Zero-Human",
     title: "Zero-Human Company",
-    text: "MOHR & MORE ist eine Zero-Human-Company: ein menschlicher Architekt, ein KI-Umsetzer, ein gemeinsames System.",
+    text: "MOHR & MORE arbeitet mit dem Zero-Human-Company-Rahmen von Zeronomy.tech: ein menschlicher Architekt, ein KI-Umsetzer, ein gemeinsames System.",
   },
   {
     tag: "Cloud-Native",

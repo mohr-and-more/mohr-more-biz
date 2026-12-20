@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { StageZeroHumansPage } from "@/components/stage-zero-humans-page";
-import { GROUP_FIRMS, STAGE_DATA } from "@/components/stage-data";
 
 /**
- * Zero Humans /zero-humans — die Zero Human Company im Designsystem der
- * Startseite. Ersetzt die alte Seite.
+ * Zero Humans /zero-humans — der Zero-Human-Company-Rahmen im Designsystem der
+ * Startseite. Ersetzt die alte Seite; führt zu Zeronomy.tech.
  */
 export const metadata: Metadata = {
-  title: "Zero Humans — Die Zero Human Company | MOHR & MORE",
-  description: `${STAGE_DATA.agentCount} KI-Agenten in ${STAGE_DATA.departments.length} Abteilungen, ${GROUP_FIRMS.length} eigene Firmen, die Unternehmer und Human in the loop: die Zero Human Company von MOHR & MORE.`,
+  title: "Zero Humans — Zero Human Company | MOHR & MORE",
+  description:
+    "Zero Human Company: Zero Economy — keine Stellen, keine Gehaltskosten für operative Arbeit, KI-Agenten statt Mitarbeiter. Rahmen von Zeronomy.tech. MOHR & MORE arbeitet damit.",
   alternates: { canonical: "https://mohr-more.biz/zero-humans" },
 };
 

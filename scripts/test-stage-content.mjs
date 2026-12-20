@@ -32,6 +32,7 @@ async function* walk(current) {
 
 let files = 0;
 const hits = [];
+const oldSpelling = [];
 let stageHtml = "";
 
 try {
@@ -43,6 +44,7 @@ try {
     for (const marker of FORBIDDEN) {
       if (text.includes(marker)) hits.push(`${path.relative(dir, file)}: ${marker}`);
     }
+    if (/zeronomie/i.test(text)) oldSpelling.push(path.relative(dir, file));
   }
 } catch (error) {
   assert.fail(
@@ -52,6 +54,28 @@ try {
 
 assert.ok(files > 0, "kein Export gefunden — erst NEXT_STATIC_EXPORT=1 npx next build laufen lassen");
 assert.deepEqual(hits, [], "interne Film-Inhalte im öffentlichen Export");
+assert.deepEqual(oldSpelling, [], "alte Schreibweise Zeronomie im Export (richtig: Zeronomy)");
+
+// OG-Bild: echte PNG-/WebP-Dateien; die Meta-Tags zeigen auf die WebP-Variante.
+const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const [ogPng, ogWebp] = await Promise.all([
+  readFile(path.join(dir, "og-image.png")).catch(() => Buffer.alloc(0)),
+  readFile(path.join(dir, "og-image.webp")).catch(() => Buffer.alloc(0)),
+]);
+assert.ok(ogPng.subarray(0, 8).equals(pngSignature), "og-image.png ist kein echtes PNG");
+assert.ok(
+  ogWebp.subarray(0, 4).toString("latin1") === "RIFF" &&
+    ogWebp.subarray(8, 12).toString("latin1") === "WEBP",
+  "og-image.webp ist kein echtes WebP",
+);
+for (const meta of [
+  '<meta property="og:image" content="https://mohr-more.biz/og-image.webp"/>',
+  '<meta property="og:image:width" content="1200"/>',
+  '<meta property="og:image:height" content="630"/>',
+  '<meta name="twitter:image" content="https://mohr-more.biz/og-image.webp"/>',
+]) {
+  assert.ok(stageHtml.includes(meta), `Startseite: Meta-Tag für das OG-Bild fehlt: ${meta}`);
+}
 
 assert.ok(stageHtml.includes("Einsatzgebiete."), "Startseite index.html fehlt im Export");
 assert.ok(stageHtml.includes("Trabusco"), "Firmenliste fehlt im Export");
@@ -62,6 +86,26 @@ for (const marker of ["Gregor Mohr", "Gunnar Mohr", "Unternehmerduo"]) {
   assert.ok(!stageHtml.includes(marker), `Startseite nennt Personen zu prominent: ${marker}`);
 }
 assert.ok(!stageHtml.includes(">Heute<"), "Firmen-Detailkarten gehören auf /ueber-uns");
+
+// Positionierung: MOHR & MORE ist die Gruppe, nicht die Zero Human Company.
+// Der Hero nennt weder die Zero Human Company noch Zeronomy; beides kommt
+// erst im Abschnitt "Die Gruppe" als Brücke.
+const heroHtml = stageHtml.match(/<section[^>]*class="stage-hero"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+assert.ok(heroHtml.length > 0, "Hero der Startseite fehlt im Export");
+for (const marker of ["Zero Human", "Zero-Human", "Zeronomy"]) {
+  assert.ok(!heroHtml.includes(marker), `Hero nennt die Zero Human Company zu früh: ${marker}`);
+}
+assert.ok(
+  !/MOHR &amp; MORE ist (?:die|eine) Zero[-\s]Human/i.test(stageHtml),
+  "Startseite behauptet, MOHR & MORE sei die Zero Human Company",
+);
+assert.ok(stageHtml.includes("EIGENE FIRMEN · EIN SYSTEM"), "Kopfzeile nennt nicht die Gruppe");
+assert.ok(!stageHtml.includes(">ZERO HUMAN COMPANY<"), "Kopfzeile behauptet noch Zero Human Company");
+const groupHtml = stageHtml.match(/<section[^>]*id="gruppe"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+assert.ok(groupHtml.length > 0, "Abschnitt Die Gruppe fehlt im Export");
+for (const marker of ["Zero Human Company", "Zeronomy.tech", "https://zeronomy.tech", "Zero Economy"]) {
+  assert.ok(groupHtml.includes(marker), `Brücke zur Zero Human Company fehlt im Abschnitt Die Gruppe: ${marker}`);
+}
 
 // Konkrete Kunden-Einsatzgebiete auf der Startseite.
 for (const marker of [
@@ -105,11 +149,18 @@ assert.ok(zeroHtml.length > 0, "zero-humans.html fehlt im Export");
 for (const marker of ["Gregor Mohr", "Gunnar Mohr", "Unternehmerduo"]) {
   assert.ok(!zeroHtml.includes(marker), `Zero-Humans-Seite nennt Personen: ${marker}`);
 }
+assert.ok(
+  !/MOHR &amp; MORE ist (?:die|eine) Zero[-\s]Human/i.test(zeroHtml),
+  "Zero-Humans-Seite behauptet, MOHR & MORE sei die Zero Human Company",
+);
+for (const marker of ["Zero Economy", "Zeronomy.tech", "https://zeronomy.tech"]) {
+  assert.ok(zeroHtml.includes(marker), `Zero-Humans-Seite führt nicht zu Zeronomy.tech: ${marker}`);
+}
 
 // Unterseite /ueber-uns: Personen und eigene Firmen im Detail.
 const aboutHtml = await readFile(path.join(dir, "ueber-uns.html"), "utf8").catch(() => "");
 assert.ok(aboutHtml.length > 0, "ueber-uns.html fehlt im Export");
-for (const marker of ["Gregor Mohr", "Gunnar Mohr", "Trabusco", "Alles10Euro", ">Heute<", "in Entwicklung"]) {
+for (const marker of ["Gregor Mohr", "Gunnar Mohr", "Trabusco", "Alles10Euro", ">Heute<", "in Entwicklung", "Zeronomy.tech"]) {
   assert.ok(aboutHtml.includes(marker), `Über-uns-Seite fehlt Inhalt: ${marker}`);
 }
 assert.ok(aboutHtml.includes("Verantwortung"), "Personen-Karten ohne Verantwortungsbereiche");
@@ -199,5 +250,5 @@ for (const [name, html] of [
 }
 
 console.log(
-  `ok: ${files} Textdateien geprüft, keine internen Film-Inhalte im Export; Startseite ohne Personennamen, Über-uns-Seite vollständig, Pilot eingebunden ohne Preise`,
+  `ok: ${files} Textdateien geprüft, keine internen Film-Inhalte im Export; Startseite ohne Personennamen und ohne Zero Human Company im Hero, Brücke zu Zeronomy.tech vorhanden, Über-uns-Seite vollständig, Pilot eingebunden ohne Preise`,
 );

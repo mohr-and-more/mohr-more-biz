@@ -1,4 +1,4 @@
-import { GROUP_FIRMS, STAGE_DATA } from "@/components/stage-data";
+import { GROUP_FIRMS, STAGE_DATA, ZERONOMY_URL } from "@/components/stage-data";
 import {
   StageCrumbs,
   StageCtaBlock,
@@ -9,11 +9,12 @@ import {
 } from "@/components/stage-ui";
 
 /**
- * Seite /zero-humans — die Zero Human Company im Designsystem der Startseite.
- * Positionierung wie auf /: eigene Firmen und Human in the loop. Die
- * Unternehmer stehen mit Namen auf /ueber-uns. Zahlen aus
- * dem Agentenverzeichnis und der Firmenliste der Startseite; keine unbelegten
- * Kennzahlen.
+ * Seite /zero-humans — der Zero-Human-Company-Rahmen im Designsystem der
+ * Startseite. MOHR & MORE ist nicht die Zero Human Company, sondern arbeitet
+ * mit dem Rahmen von Zeronomy.tech. Die Seite erklärt das Prinzip (Zero
+ * Economy) und führt zu Zeronomy.tech. Die Unternehmer stehen mit Namen auf
+ * /ueber-uns. Zahlen aus dem Agentenverzeichnis und der Firmenliste der
+ * Startseite; keine unbelegten Kennzahlen.
  */
 
 const OWNERS_COUNT = 2;
@@ -121,7 +122,7 @@ export function StageZeroHumansPage() {
           <StageCrumbs items={[{ label: "Startseite", href: "/" }, { label: "Zero Humans" }]} />
           <div className="stage-hero__grid">
             <div>
-              <span className="stage-hero__label">Zero Human Company // 2026</span>
+              <span className="stage-hero__label">Zero Human Company // Rahmen von Zeronomy.tech</span>
               <h1 id="zero-hero-title" className="stage-page-title">
                 Zero Humans.
                 <br />
@@ -130,23 +131,30 @@ export function StageZeroHumansPage() {
                 Bullet Proof.
               </h1>
               <p className="stage-hero__intro">
-                MOHR &amp; MORE ist die Zero Human Company: {STAGE_DATA.agentCount} KI-Agenten in{" "}
+                Zero Human Company ist ein Rahmen für Unternehmen: Die operative Arbeit übernehmen
+                KI-Agenten, die Entscheidungen bleiben bei Menschen. MOHR &amp; MORE arbeitet mit
+                diesem Rahmen: {STAGE_DATA.agentCount} KI-Agenten in{" "}
                 {STAGE_DATA.departments.length} Abteilungen führen den laufenden Betrieb der eigenen
-                Firmen. Kritische Entscheidungen bleiben beim Menschen.
+                Firmen — kritische Schritte laufen erst nach Freigabe.
               </p>
               <div className="stage-hero__actions">
                 <a href="/zero-humans/team" className="mm-btn mm-btn-primary">
                   Das KI-Team ansehen
                 </a>
-                <a href="/kontakt" className="mm-btn mm-btn-secondary">
-                  Erstgespräch vereinbaren
+                <a
+                  href={ZERONOMY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mm-btn mm-btn-secondary"
+                >
+                  Zeronomy.tech ansehen ↗
                 </a>
               </div>
 
               <StageStats items={METRICS} />
             </div>
 
-            <aside className="stage-term" aria-label="Systemstatus der Zero Human Company">
+            <aside className="stage-term" aria-label="Systemstatus des Agentensystems">
               <StageTermBar title="system · zero humans" right={String(STAGE_DATA.agentCount)} />
               <div className="stage-term__body">
                 <span className="stage-term__prompt">root@mohr-more:~$ system --status</span>
@@ -170,7 +178,7 @@ export function StageZeroHumansPage() {
           <StageSectionHeader
             kicker="Die Zero Human Company"
             title="Das System ist das Unternehmen."
-            intro={`${STAGE_DATA.agentCount} KI-Agenten denken, bauen, testen, deployen, verkaufen und unterstützen — in den eigenen Firmen der Gruppe. Die Unternehmer behalten die Kontrolle: kritische Schritte laufen erst nach Freigabe.`}
+            intro={`Zero Human Company heißt: Die Arbeit machen KI-Agenten, die Verantwortung bleibt bei Menschen. Bei MOHR & MORE denken, bauen, testen, deployen, verkaufen und unterstützen ${STAGE_DATA.agentCount} KI-Agenten — in den eigenen Firmen der Gruppe. Die Unternehmer behalten die Kontrolle: kritische Schritte laufen erst nach Freigabe.`}
           />
           <div className="stage-grid stage-grid--3">
             {POWER_CELLS.map((cell) => (
@@ -188,13 +196,64 @@ export function StageZeroHumansPage() {
         </div>
       </section>
 
+      {/* ── Zero Economy: woher der Rahmen kommt ─────────────────────────── */}
+      <section className="stage-section stage-section--tight" id="zero-economy">
+        <div className="mm-container">
+          <div className="stage-glass stage-origin">
+            <div className="stage-origin__copy">
+              <span className="stage-kicker">Zero Economy</span>
+              <h2 className="stage-origin__title">
+                Zero heißt: keine Stellen, keine Gehaltskosten.
+              </h2>
+              <p>
+                Zero Economy beschreibt Unternehmen, in denen die operative Arbeit nicht von
+                Mitarbeitern, sondern von KI-Agenten geleistet wird. Es gibt keine Stellen und keine
+                Gehälter für das Tagesgeschäft. Die Menschen, die das Unternehmen führen, setzen die
+                Ziele, geben frei und tragen die Verantwortung.
+              </p>
+              <p>
+                Die Zero Human Company ist der Rahmen dafür. Die Firma dahinter ist{" "}
+                <strong>Zeronomy.tech</strong> — MOHR &amp; MORE arbeitet mit diesem Rahmen.
+              </p>
+              <div className="stage-actions">
+                <a href="/ueber-uns" className="mm-btn mm-btn-primary">
+                  Mehr über MOHR &amp; MORE
+                </a>
+                <a
+                  href={ZERONOMY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mm-btn mm-btn-secondary"
+                >
+                  Zeronomy.tech ansehen ↗
+                </a>
+              </div>
+            </div>
+
+            <aside className="stage-term" aria-label="Prinzip Zero Economy">
+              <StageTermBar title="prinzip" right="human in the loop" tone="mint" />
+              <div className="stage-term__body">
+                <span className="stage-term__prompt">root@mohr-more:~$ system --prinzip</span>
+                <StageTermRow label="stellen">0 im tagesgeschäft</StageTermRow>
+                <StageTermRow label="gehälter">0 für operative arbeit</StageTermRow>
+                <StageTermRow label="arbeit">KI-Agenten</StageTermRow>
+                <StageTermRow label="entscheidung">Menschen</StageTermRow>
+              </div>
+              <div className="stage-term__foot">
+                rahmen: <span className="stage-term__ok">zero human company</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
       {/* ── Vergleich ────────────────────────────────────────────────────── */}
       <section className="stage-section" id="vergleich">
         <div className="mm-container">
           <StageSectionHeader
             kicker="Der Vergleich"
             title="Klassischer Betrieb. vs. Zero Human Company."
-            intro="Traditionelle Firmen skalieren über Personal. MOHR & MORE skaliert über ein System — mit den Unternehmern als letzter Instanz."
+            intro="Traditionelle Firmen skalieren über Personal. Mit dem Zero-Human-Company-Rahmen skaliert MOHR & MORE über ein System — mit den Unternehmern als letzter Instanz."
           />
           <div className="stage-grid stage-grid--2">
             <article className="stage-glass stage-card stage-compare">
@@ -283,10 +342,10 @@ export function StageZeroHumansPage() {
               </>
             }
           >
-            MOHR &amp; MORE ist die Zero Human Company: Die Unternehmer führen das Unternehmen,{" "}
-            {STAGE_DATA.agentCount} KI-Agenten betreiben den laufenden Betrieb der eigenen Firmen.
-            Kritische Entscheidungen bleiben beim Menschen. Sehen Sie sich das Team an — oder
-            sprechen Sie mit uns.
+            MOHR &amp; MORE arbeitet mit dem Rahmen der Zero Human Company: Die Unternehmer führen
+            die Gruppe, {STAGE_DATA.agentCount} KI-Agenten betreiben den laufenden Betrieb der
+            eigenen Firmen. Kritische Entscheidungen bleiben beim Menschen. Sehen Sie sich das Team
+            an — oder sprechen Sie mit uns.
           </StageCtaBlock>
         </div>
       </section>

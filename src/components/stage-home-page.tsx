@@ -1,5 +1,5 @@
 import { PILOT_CTA, pilotContactHref } from "@/components/pilot-offer";
-import { GROUP_FIRMS, STAGE_DATA } from "@/components/stage-data";
+import { GROUP_FIRMS, STAGE_DATA, ZERONOMY_URL } from "@/components/stage-data";
 import { StagePilotCard } from "@/components/stage-pilot-card";
 import {
   StageBranchCard,
@@ -11,10 +11,12 @@ import {
 } from "@/components/stage-ui";
 
 /**
- * Startseite / — Positionierung "Zero Human Company".
+ * Startseite / — MOHR & MORE als Gruppe eigener Firmen.
  *
- * Kernaussage: MOHR & MORE ist die Zero Human Company. Das Agentensystem ist
- * das Unternehmen und der Betrieb, nicht eine Demo.
+ * Kernaussage: MOHR & MORE ist das Dach eigener Firmen. Das Agentensystem ist
+ * der Betrieb, nicht eine Demo. Die Zero Human Company und Zeronomy.tech
+ * werden bewusst erst im Abschnitt "Die Gruppe" genannt — als Brücke, wie das
+ * System zwei Unternehmern mehrere Firmen tragen lässt. Nicht im Hero.
  *
  * Aufbau:
  * - Einsatzgebiete sind konkrete Aufgaben für Kunden: Leadgenerierung, Social
@@ -172,7 +174,7 @@ export function StageHomePage() {
         <div className="mm-container">
           <div className="stage-hero__grid">
             <div>
-              <span className="stage-hero__label">Zero Human Company // 2026</span>
+              <span className="stage-hero__label">MOHR &amp; MORE BUSINESS // 2026</span>
               <h1 id="stage-hero-title">
                 Commerce.
                 <br />
@@ -181,10 +183,11 @@ export function StageHomePage() {
                 Execution.
               </h1>
               <p className="stage-hero__intro">
-                MOHR &amp; MORE ist die Zero Human Company: eine Gruppe eigener Firmen, betrieben von{" "}
-                {STAGE_DATA.agentCount} KI-Agenten in {STAGE_DATA.departments.length} Abteilungen.
-                Sie übernehmen wiederkehrende Arbeit in Vertrieb, Marketing, Support und Backoffice —
-                kritische Schritte bleiben bei Ihnen.
+                MOHR &amp; MORE ist eine Gruppe eigener Firmen: Handel, Telefonie, Sprache,
+                Infrastruktur. Was sie verbindet, ist ein System aus {STAGE_DATA.agentCount}{" "}
+                KI-Agenten in {STAGE_DATA.departments.length} Abteilungen. Sie übernehmen
+                wiederkehrende Arbeit in Vertrieb, Marketing, Support und Backoffice — kritische
+                Schritte bleiben bei Ihnen.
               </p>
               <div className="stage-hero__actions">
                 <a href="#einsatzgebiete" className="mm-btn mm-btn-primary">
@@ -310,6 +313,54 @@ export function StageHomePage() {
                 Mehr über uns und unsere Firmen →
               </a>
             </p>
+          </div>
+
+          {/* Brücke: erste Nennung von Zero Human Company und Zeronomy.tech. */}
+          <div className="stage-glass stage-origin" style={{ marginTop: "var(--mm-space-8)" }}>
+            <div className="stage-origin__copy">
+              <span className="stage-kicker">Der Rahmen</span>
+              <h3 className="stage-origin__title">
+                Zwei Unternehmer. {GROUP_FIRMS.length} Firmen. Ein Rahmen.
+              </h3>
+              <p>
+                MOHR &amp; MORE ist das Dach, unter dem die eigenen Firmen geführt werden.
+                Möglich macht das die <strong>Zero Human Company</strong>: ein Rahmen, in dem
+                KI-Agenten die laufende Arbeit übernehmen. <strong>Zero Economy</strong> heißt
+                das Prinzip — keine Mitarbeiter und keine Gehaltskosten für das Tagesgeschäft.
+                Die Entscheidungen bleiben bei den Menschen.
+              </p>
+              <p>
+                Hinter dem Rahmen steht <strong>Zeronomy.tech</strong> — die Firma hinter der
+                Zero Human Company. MOHR &amp; MORE arbeitet mit diesem Rahmen.
+              </p>
+              <div className="stage-actions">
+                <a href="/zero-humans" className="mm-btn mm-btn-primary">
+                  Was heißt Zero Human?
+                </a>
+                <a
+                  href={ZERONOMY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mm-btn mm-btn-secondary"
+                >
+                  Zeronomy.tech ansehen ↗
+                </a>
+              </div>
+            </div>
+
+            <aside className="stage-term" aria-label="Vom Dach bis zur Herkunft">
+              <StageTermBar title="herkunft" right="zeronomy.tech" tone="mint" />
+              <div className="stage-term__body">
+                <span className="stage-term__prompt">root@mohr-more:~$ system --origin</span>
+                <StageTermRow label="dach">MOHR &amp; MORE BUSINESS</StageTermRow>
+                <StageTermRow label="firmen">{GROUP_FIRMS.length} eigene Unternehmen</StageTermRow>
+                <StageTermRow label="rahmen">Zero Human Company</StageTermRow>
+                <StageTermRow label="dahinter">Zeronomy.tech</StageTermRow>
+              </div>
+              <div className="stage-term__foot">
+                prinzip: <span className="stage-term__ok">zero economy</span>
+              </div>
+            </aside>
           </div>
         </div>
       </section>

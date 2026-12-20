@@ -48,9 +48,9 @@ export function StageHeader() {
       <div className="stage-header__inner">
         {/* Bewusst kein next/link: die Seiten navigieren mit normalen <a>, damit beim Laden keine
             RSC-Prefetches entstehen (die RSC-Dateien mit Sonderzeichen fehlen im Deploy). */}
-        <a href="/" className="stage-brand" title="Zero Human Company — Startseite">
+        <a href="/" className="stage-brand" title="MOHR &amp; MORE BUSINESS — Startseite">
           <strong>MOHR &amp; MORE</strong>
-          <span>ZERO HUMAN COMPANY</span>
+          <span>EIGENE FIRMEN · EIN SYSTEM</span>
         </a>
 
         <nav className="stage-nav" aria-label="Seitenabschnitte">

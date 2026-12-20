@@ -11,14 +11,15 @@ import { FontStylesheets } from "@/components/font-stylesheets";
  * German tree. The English tree has its own root layout in `src/app/en/layout.tsx`.
  */
 export const metadata: Metadata = {
-  title: "MOHR & MORE BUSINESS — Zero-Human Company",
+  title: "MOHR & MORE BUSINESS — Eigene Firmen, ein System",
   description:
-    "Wir bauen Unternehmen, die wie Software skalieren. MOHR & MORE Business — das erste vollständig autonome KI-Unternehmen. 273 Agenten, 5 Hierarchie-Ebenen, 24/7.",
+    "Wir bauen Unternehmen, die wie Software skalieren. MOHR & MORE Business ist eine Gruppe eigener Firmen, betrieben mit dem Zero-Human-Company-Rahmen von Zeronomy.tech. 272 Agenten, 5 Hierarchie-Ebenen, 24/7.",
   keywords:
     "Zero-Human Company, KI Unternehmen, AI Agents, Automatisierung, Agentic Systems, Mohr & More",
   openGraph: {
-    title: "MOHR & MORE BUSINESS — Zero-Human Company",
-    description: "Wir bauen Unternehmen, die wie Software skalieren. Ein Mensch. Eine KI. Ein Unternehmen.",
+    title: "MOHR & MORE BUSINESS — Eigene Firmen, ein System",
+    description:
+      "Eigene Firmen, betrieben mit dem Zero-Human-Company-Rahmen von Zeronomy.tech.",
     locale: "de_DE",
     type: "website",
     url: "https://mohr-more.biz",
@@ -26,8 +27,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "MOHR & MORE BUSINESS — Zero-Human Company",
-    description: "Wir bauen Unternehmen, die wie Software skalieren.",
+    title: "MOHR & MORE BUSINESS — Eigene Firmen, ein System",
+    description:
+      "Eigene Firmen, betrieben mit dem Zero-Human-Company-Rahmen von Zeronomy.tech.",
   },
   robots: "index, follow",
   icons: { icon: "/favicon.ico" },
