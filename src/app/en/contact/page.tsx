@@ -8,9 +8,10 @@ const PAGE_URL = `${SITE.url}/en/contact`;
 /**
  * /en/contact — English contact route (MMB-468 / Sub 8)
  *
- * Server-side: emits LocalBusiness + BreadcrumbList JSON-LD with English
- * address/phone/email. Client-side: the EnContactPage component handles
- * form submission to /api/kontakt (same endpoint as the DE page).
+ * Server-side: emits LocalBusiness + BreadcrumbList JSON-LD with email only
+ * (no address or phone: the project has no verified values for them).
+ * Client-side: the EnContactPage component handles form submission to
+ * /api/kontakt (same endpoint as the DE page).
  */
 export const metadata: Metadata = {
   title: "Contact — MOHR & MORE",
@@ -60,16 +61,7 @@ function LocalBusinessJsonLd() {
     url: SITE.url,
     description:
       "We build companies that scale like software — Commerce, Technology, Execution.",
-    telephone: "+49-0000-0000000",
     email: "info@mohr-more.biz",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "1 Sample Street",
-      postalCode: "12345",
-      addressLocality: "Sample City",
-      addressRegion: "DE",
-      addressCountry: "DE",
-    },
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
@@ -83,7 +75,6 @@ function LocalBusinessJsonLd() {
       {
         "@type": "ContactPoint",
         contactType: "customer service",
-        telephone: "+49-0000-0000000",
         email: "info@mohr-more.biz",
         availableLanguage: ["English", "German"],
         hoursAvailable: {

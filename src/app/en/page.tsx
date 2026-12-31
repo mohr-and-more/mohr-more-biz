@@ -68,24 +68,14 @@ function OrganizationJsonLdEn() {
         logo: `${SITE.url}/og-image.webp`,
         description:
           "We build companies that scale like software — Commerce, Technology, Execution.",
-        foundingDate: "2002",
         founder: [
           { "@type": "Person", name: "Gregor Mohr" },
           { "@type": "Person", name: "Gunnar Mohr" },
         ],
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "1 Sample Street",
-          postalCode: "12345",
-          addressLocality: "Sample City",
-          addressRegion: "DE",
-          addressCountry: "DE",
-        },
         contactPoint: [
           {
             "@type": "ContactPoint",
             contactType: "customer service",
-            telephone: "+49-0000-0000000",
             email: "info@mohr-more.biz",
             availableLanguage: ["English", "German"],
           },

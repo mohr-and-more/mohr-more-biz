@@ -55,7 +55,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Organization JSON-LD (EN) — same founding data as DE, English description.
+ * Organization JSON-LD (EN), English description.
+ * No address, phone or founding date: the project has no verified values for them.
  */
 function OrganizationJsonLd() {
   const data = {
@@ -66,24 +67,14 @@ function OrganizationJsonLd() {
     legalName: SITE.name,
     url: SITE.url,
     logo: `${SITE.url}/favicon.ico`,
-    foundingDate: "2009",
     founders: [
       { "@type": "Person", name: "Gregor Mohr" },
       { "@type": "Person", name: "Gunnar Mohr" },
     ],
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Musterstraße 1",
-      postalCode: "12345",
-      addressLocality: "Musterstadt",
-      addressRegion: "NRW",
-      addressCountry: "DE",
-    },
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
-      telephone: "+49 0000 0000000",
-      email: "[email protected]",
+      email: "info@mohr-more.biz",
       availableLanguage: ["Deutsch", "English"],
     },
     description:
