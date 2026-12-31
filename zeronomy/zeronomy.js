@@ -323,9 +323,9 @@
           }
           var code = result.body.error;
           if (code === 'rate_limit') {
-            var seconds = parseInt(result.retryAfter || '60', 10);
-            if (!isFinite(seconds) || seconds < 1) seconds = 60;
-            showError(String(i18n.errorRateLimit || '').replace('{seconds}', String(seconds)), '');
+            var seconds = Number(result.retryAfter);
+            var minutes = isFinite(seconds) && seconds > 0 ? Math.ceil(seconds / 60) : 10;
+            showError(String(i18n.errorRateLimit || '').replace('{minutes}', String(minutes)), '');
             return;
           }
           var message =

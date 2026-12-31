@@ -61,11 +61,16 @@ Job `deploy-zeronomy` in `.github/workflows/deploy.yml` läuft bei jedem Push au
 3. Einen eventuellen Redirect von `zeronomy.tech` auf `mohr-more.biz/zero-humans`
    bei Spaceship entfernen, sobald die neue Seite läuft.
 4. Umgebungsvariablen der Pages-Functions (Production **und** Preview):
-   `CF_EMAIL_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN`, `KONTAKT_TO_EMAIL`,
-   `KONTAKT_FROM_EMAIL`. Ohne diese antwortet `/api/kontakt` mit
-   `503 mail_not_configured`.
-5. `info@mohr-more.biz` muss im Cloudflare-Account als Absender-/Zieladresse
-   nutzbar sein (Cloudflare Email Sending).
+   `CF_EMAIL_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN`, `KONTAKT_TO_EMAIL` (Default
+   `info@mohr-more.biz`), `KONTAKT_FROM_EMAIL` (Default
+   `kontakt@mohr-more.biz`), optional `KONTAKT_FALLBACK_WEBHOOK` und
+   `KONTAKT_ALERT_WEBHOOK`. Ohne die Cloudflare-Zugangsdaten antwortet
+   `/api/kontakt` mit `503 mail_not_configured`.
+5. KV-Bindings am Pages-Projekt anlegen (Production **und** Preview):
+   `KONTAKT_RATE_KV` (Rate-Limit) und `KONTAKT_ARCHIVE` (Archiv). Ohne sie
+   versendet das Formular weiter, aber Rate-Limit und Archiv sind aus.
+6. `kontakt@mohr-more.biz` (Absender) und `info@mohr-more.biz` (Empfänger)
+   müssen im Cloudflare-Account für Cloudflare Email Sending nutzbar sein.
 
 ## Hinweise
 

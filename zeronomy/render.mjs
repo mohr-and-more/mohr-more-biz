@@ -7,10 +7,12 @@
  */
 export const SITE = "https://zeronomy.tech";
 
+// Alle Seitenrouten mit abschließendem Slash, damit interne Links direkt auf
+// die Canonical-URL zeigen (Cloudflare Pages leitet sonst mit 308 um).
 export const ROUTES = {
-  home: { de: "/", en: "/en" },
-  impressum: { de: "/impressum", en: "/en/legal" },
-  datenschutz: { de: "/datenschutz", en: "/en/privacy" },
+  home: { de: "/", en: "/en/" },
+  impressum: { de: "/impressum/", en: "/en/legal/" },
+  datenschutz: { de: "/datenschutz/", en: "/en/privacy/" },
 };
 
 const FONT_LINKS = [
@@ -28,7 +30,7 @@ export const esc = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-export const absoluteUrl = (route) => `${SITE}${route === "/" ? "/" : `${route}/`}`;
+export const absoluteUrl = (route) => `${SITE}${route === "/" ? "/" : `${route.replace(/\/$/, "")}/`}`;
 export const stripTags = (value) => value.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
 
 // ---------------------------------------------------------------------------
@@ -76,10 +78,10 @@ export function renderHead(c, lang, meta) {
 }
 
 function renderHeader(c, lang, page) {
-  const home = lang === "de" ? "/" : "/en";
+  const home = lang === "de" ? "/" : "/en/";
   const onHome = page === "home";
   const other = lang === "de" ? "en" : "de";
-  const otherRoute = ROUTES[page] ? ROUTES[page][other] : "/en";
+  const otherRoute = ROUTES[page] ? ROUTES[page][other] : "/en/";
   const anchor = (hash) => (onHome ? hash : `${home}${hash}`);
   const langCurrent = lang === "de" ? "DE" : "EN";
   const langOther = other === "de" ? "DE" : "EN";
@@ -135,7 +137,7 @@ function renderHeader(c, lang, page) {
 }
 
 function renderFooter(c, lang, page) {
-  const home = lang === "de" ? "/" : "/en";
+  const home = lang === "de" ? "/" : "/en/";
   const onHome = page === "home";
   const anchor = (hash) => (onHome ? hash : `${home}${hash}`);
   const navLinks = c.nav
@@ -163,24 +165,32 @@ function renderFooter(c, lang, page) {
   ].join("\n");
 }
 
+// Interne Seitenlinks aus den Inhalten (Fußzeile, Einwilligungstext) auf die
+// Canonical-URL mit abschließendem Slash bringen, damit Cloudflare Pages nicht
+// erst mit 308 umleitet.
+const normalizeInternalLinks = (html) =>
+  html.replace(/href="\/(en|impressum|datenschutz|en\/legal|en\/privacy)"/g, 'href="/$1/"');
+
 export function renderShell(c, lang, page, meta, main) {
-  return [
-    "<!doctype html>",
-    `<html lang="${c.htmlLang}">`,
-    renderHead(c, lang, meta),
-    '  <body class="stage-root">',
-    `    <a class="mm-skip-link" href="#main">${esc(c.header.skip)}</a>`,
-    "",
-    renderHeader(c, lang, page),
-    "",
-    main,
-    "",
-    renderFooter(c, lang, page),
-    '    <script src="/assets/zeronomy.js" defer></script>',
-    "  </body>",
-    "</html>",
-    "",
-  ].join("\n");
+  return normalizeInternalLinks(
+    [
+      "<!doctype html>",
+      `<html lang="${c.htmlLang}">`,
+      renderHead(c, lang, meta),
+      '  <body class="stage-root">',
+      `    <a class="mm-skip-link" href="#main">${esc(c.header.skip)}</a>`,
+      "",
+      renderHeader(c, lang, page),
+      "",
+      main,
+      "",
+      renderFooter(c, lang, page),
+      '    <script src="/assets/zeronomy.js" defer></script>',
+      "  </body>",
+      "</html>",
+      "",
+    ].join("\n"),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -236,6 +246,11 @@ function renderDemo(c) {
 function renderForm(c, lang) {
   const f = c.contact.form;
   const i18n = { submitting: f.submitting, ...f.i18n };
+  // Der Server liefert `retry_after` in Sekunden (z. B. 600). Angezeigt wird in
+  // Minuten: Platzhalter und Einheit der Rate-Limit-Meldung hier umstellen.
+  i18n.errorRateLimit = String(i18n.errorRateLimit || "")
+    .replace("{seconds} Sekunden", "{minutes} Minuten")
+    .replace("{seconds} seconds", "{minutes} minutes");
   const i18nAttr = esc(JSON.stringify(i18n));
 
   return [
@@ -569,7 +584,7 @@ export function renderHome(c, lang, departments, firms) {
 export function renderLegal(c, lang, key) {
   const l = c.legal[key];
   const otherKey = key === "impressum" ? "datenschutz" : "impressum";
-  const home = lang === "de" ? "/" : "/en";
+  const home = lang === "de" ? "/" : "/en/";
   const otherHref = ROUTES[otherKey][lang];
   const crumbsLabel = lang === "de" ? "Brotkrümelnavigation" : "Breadcrumb navigation";
 

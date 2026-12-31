@@ -131,7 +131,7 @@ ok(!en.includes("Jetzt anfragen"), "EN: deutsche UI-Texte");
 ok(en.includes("/en/privacy"), "EN: Datenschutz-Link");
 ok(de.includes("/datenschutz"), "DE: Datenschutz-Link");
 ok(de.includes("Impressum") && de.includes("Datenschutzerklärung"), "DE: Rechtstexte verlinkt");
-ok(en.includes("Legal notice") && en.includes('href="/en/privacy"') && en.includes('href="/en/legal"'), "EN: Rechtstexte verlinkt");
+ok(en.includes("Legal notice") && en.includes('href="/en/privacy/"') && en.includes('href="/en/legal/"'), "EN: Rechtstexte verlinkt");
 
 // ---------------------------------------------------------------------------
 // 4) Canonicals, hreflang, sitemap
@@ -202,7 +202,7 @@ for (const rel of ["impressum/index.html", "datenschutz/index.html", "en/legal/i
   const page = html(rel);
   ok(page.includes('class="stage-crumbs"'), `${rel}: Breadcrumbs`);
   ok(page.includes("stage-subpage__title"), `${rel}: Titel`);
-  ok(page.includes('href="/"') || page.includes('href="/en"'), `${rel}: Startseiten-Link`);
+  ok(page.includes('href="/"') || page.includes('href="/en/"'), `${rel}: Startseiten-Link`);
 }
 
 // 404
@@ -224,6 +224,8 @@ ok(forms[0].includes("data-contact-i18n="), "Formular: i18n-Daten fehlen");
 ok(forms[0].includes("data-lang=\"de\""), "Formular: data-lang fehlt");
 ok(en.includes('data-lang="en"'), "EN: Formular data-lang");
 ok(de.includes("data-contact-success") && de.includes("data-contact-again"), "Formular: Erfolgsmeldung fehlt");
+ok(forms[0].includes("{minutes}"), "Formular: Rate-Limit in Minuten");
+ok(!forms[0].includes("{seconds}"), "Formular: kein Sekunden-Platzhalter");
 
 const srcKontakt = fs.readFileSync(path.join(ROOT, "functions/api/kontakt.ts"), "utf8");
 ok(fs.readFileSync(file("functions/api/kontakt.ts"), "utf8") === srcKontakt, "kontakt.ts nicht identisch kopiert");
@@ -281,6 +283,8 @@ for (const [rel] of pages) {
       continue;
     }
     if (!href.startsWith("/")) continue;
+    const pathPart = href.split("#")[0];
+    ok(pathPart === "/" || pathPart.endsWith("/") || /\.[a-z0-9]+$/i.test(pathPart), `${rel}: Link ${href} ohne Slash (308)`);
     const target = resolveTarget(href);
     ok(target !== null, `${rel}: interner Link ${href} zeigt auf keine Datei`);
     if (href.includes("#")) {
@@ -300,12 +304,12 @@ for (const [rel] of pages) {
 }
 
 // Sprachumschalter: DE → EN und zurück
-ok(de.includes('hreflang="en" href="/en"'), "DE: Sprachlink nach /en");
+ok(de.includes('hreflang="en" href="/en/"'), "DE: Sprachlink nach /en/");
 ok(en.includes('hreflang="de" href="/"'), "EN: Sprachlink nach /");
-ok(imp.includes('href="/en/legal"'), "DE-Impressum: Sprachlink EN");
-ok(dse.includes('href="/en/privacy"'), "DE-Datenschutz: Sprachlink EN");
-ok(impEn.includes('href="/impressum"'), "EN-Impressum: Sprachlink DE");
-ok(dseEn.includes('href="/datenschutz"'), "EN-Datenschutz: Sprachlink DE");
+ok(imp.includes('href="/en/legal/"'), "DE-Impressum: Sprachlink EN");
+ok(dse.includes('href="/en/privacy/"'), "DE-Datenschutz: Sprachlink EN");
+ok(impEn.includes('href="/impressum/"'), "EN-Impressum: Sprachlink DE");
+ok(dseEn.includes('href="/datenschutz/"'), "EN-Datenschutz: Sprachlink DE");
 
 // ---------------------------------------------------------------------------
 // 9) Header/Footer
