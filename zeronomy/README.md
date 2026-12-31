@@ -49,27 +49,37 @@ Job `deploy-zeronomy` in `.github/workflows/deploy.yml` läuft bei jedem Push au
 1. `node scripts/build-zeronomy.mjs`
 2. `wrangler pages project create zeronomy --production-branch=main`
    (`continue-on-error`, falls das Projekt schon existiert)
-3. `wrangler pages deploy out-zeronomy --project-name=zeronomy --branch=main`
+3. `wrangler pages deploy . --project-name=zeronomy --branch=main` mit
+   `workingDirectory: out-zeronomy`. Wrangler liest die Pages Functions aus
+   `./functions` im Arbeitsverzeichnis — nur so wird die erzeugte
+   `zeronomy`-Middleware (www → Apex) gebündelt und nicht die aus dem
+   Repo-Wurzelverzeichnis (`mohr-more.biz`).
 
 ## Einmalig manuell (Cloudflare / Spaceship)
 
-1. Custom Domains am Pages-Projekt `zeronomy` setzen: `zeronomy.tech` und
-   `www.zeronomy.tech`.
-2. DNS bei Spaceship auf die Cloudflare-Nameserver umstellen (oder die Zonen-
-   Einträge in Cloudflare übernehmen). E-Mail-Einträge (MX/SPF) in Cloudflare
-   neu anlegen, sonst bricht der E-Mail-Empfang bei Spaceship ab.
-3. Einen eventuellen Redirect von `zeronomy.tech` auf `mohr-more.biz/zero-humans`
-   bei Spaceship entfernen, sobald die neue Seite läuft.
-4. Umgebungsvariablen der Pages-Functions (Production **und** Preview):
+Erledigt (Stand 31.12.2026):
+
+- Custom Domains `zeronomy.tech` und `www.zeronomy.tech` sind am Pages-Projekt
+  `zeronomy` aktiv; die Zone `zeronomy.tech` ist bei Cloudflare aktiv.
+- Nameserver bei Spaceship auf Cloudflare umgestellt
+  (`carlos.ns.cloudflare.com`, `dora.ns.cloudflare.com`). MX
+  (`mx1`/`mx2.efwd.spaceship.net`) und SPF-TXT sind in der Cloudflare-Zone
+  angelegt, damit der E-Mail-Empfang weiterläuft. Kein DNSSEC/DS aktiv.
+- Ein eventueller Redirect von `zeronomy.tech` auf `mohr-more.biz/zero-humans`
+  bei Spaceship ist mit dem Nameserver-Wechsel hinfällig.
+
+Noch offen:
+
+1. Umgebungsvariablen der Pages-Functions (Production **und** Preview):
    `CF_EMAIL_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN`, `KONTAKT_TO_EMAIL` (Default
    `info@mohr-more.biz`), `KONTAKT_FROM_EMAIL` (Default
    `kontakt@mohr-more.biz`), optional `KONTAKT_FALLBACK_WEBHOOK` und
    `KONTAKT_ALERT_WEBHOOK`. Ohne die Cloudflare-Zugangsdaten antwortet
    `/api/kontakt` mit `503 mail_not_configured`.
-5. KV-Bindings am Pages-Projekt anlegen (Production **und** Preview):
+2. KV-Bindings am Pages-Projekt anlegen (Production **und** Preview):
    `KONTAKT_RATE_KV` (Rate-Limit) und `KONTAKT_ARCHIVE` (Archiv). Ohne sie
    versendet das Formular weiter, aber Rate-Limit und Archiv sind aus.
-6. `kontakt@mohr-more.biz` (Absender) und `info@mohr-more.biz` (Empfänger)
+3. `kontakt@mohr-more.biz` (Absender) und `info@mohr-more.biz` (Empfänger)
    müssen im Cloudflare-Account für Cloudflare Email Sending nutzbar sein.
 
 ## Hinweise
