@@ -1,0 +1,43 @@
+name: Zeronomy DNS records
+
+# Temporary workflow: creates the CNAME records for zeronomy.tech and
+# www.zeronomy.tech pointing at the Pages project. Remove when done.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add Pages CNAME records
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          CF="https://api.cloudflare.com/client/v4"
+          cf() { curl -sS -m 40 -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" "$@"; }
+          ZONE_ID="884007bedbfac7b1ea910e455f8630da"
+          echo "== Zone status =="
+          cf "$CF/zones/$ZONE_ID" | jq -c '{success, result: (.result // {} | {status, name_servers})}'
+          echo "== Records before =="
+          cf "$CF/zones/$ZONE_ID/dns_records?per_page=100" | jq -c '[.result[]? | {type,name,content,proxied}]'
+          ensure_cname() {
+            local name="$1" target="$2"
+            local id
+            id=$(cf "$CF/zones/$ZONE_ID/dns_records?type=CNAME&name=$name&per_page=100" | jq -r --arg c "$target" '.result[]? | select((.content|ascii_downcase)==($c|ascii_downcase)) | .id' | head -n1)
+            if [ -n "$id" ]; then
+              echo "ok: CNAME $name -> $target (exists)"
+              return 0
+            fi
+            cf -X POST "$CF/zones/$ZONE_ID/dns_records" --data "$(jq -nc --arg n "$name" --arg c "$target" '{type:"CNAME",name:$n,content:$c,ttl:1,proxied:true}')" | jq -c '{success, errors, result:(.result // {} | {type,name,content,proxied})}'
+          }
+          echo "== Ensuring Pages CNAME records =="
+          ensure_cname "zeronomy.tech" "zeronomy.pages.dev"
+          ensure_cname "www.zeronomy.tech" "zeronomy.pages.dev"
+          echo "== Records after =="
+          cf "$CF/zones/$ZONE_ID/dns_records?per_page=100" | jq -c '[.result[]? | {type,name,content,proxied}]'
+          echo "== Pages domains =="
+          cf "$CF/accounts/$CF_ACCOUNT/pages/projects/zeronomy/domains" | jq -c '[.result[]? | {name,status,verification_data}]'
+          echo "== Done =="
