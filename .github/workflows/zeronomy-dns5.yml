@@ -1,0 +1,27 @@
+name: Zeronomy projects
+
+# Temporary workflow: lists Pages projects with their domains and latest
+# deployment to find out which project serves www.zeronomy.tech.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  projects:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List Pages projects and domains
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          CF="https://api.cloudflare.com/client/v4"
+          cf() { curl -sS -m 40 -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" "$@"; }
+          echo "== projects =="
+          cf "$CF/accounts/$CF_ACCOUNT/pages/projects?per_page=50" | jq -c '[.result[]? | {name, domains, subdomain, latest: (.latest_deployment // {} | {id, created_on})}]'
+          for p in $(cf "$CF/accounts/$CF_ACCOUNT/pages/projects?per_page=50" | jq -r '.result[]?.name'); do
+            echo "== $p deployments =="
+            cf "$CF/accounts/$CF_ACCOUNT/pages/projects/$p/deployments?per_page=2" | jq -c --arg p "$p" '[.result[]? | {project: $p, id: .short_id, created_on, environment, commit: (.deployment_trigger.metadata.commit_hash // "" | .[0:8]), msg: (.deployment_trigger.metadata.commit_message // "" | split("\n")[0])}]'
+          done
+          echo "== Done =="
