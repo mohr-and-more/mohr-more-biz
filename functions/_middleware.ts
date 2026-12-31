@@ -34,7 +34,7 @@ export const onRequest = async (context: MiddlewareContext): Promise<Response> =
 
   const response = await context.next();
   const headers = new Headers(response.headers);
-  headers.set("x-mw-debug", `${url.hostname}|${hostHeader}`);
+  headers.set("x-mw-debug", `${APEX_HOST}|${WWW_HOST}|${url.hostname}|${hostHeader}`);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
