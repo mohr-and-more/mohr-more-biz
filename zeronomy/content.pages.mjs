@@ -12,8 +12,8 @@ export default {
   home: {
     meta: {
       title: t(
-        "Zeronomy — Die KI-Agenten-Plattform für Ihr Unternehmen | Paperclip",
-        "Zeronomy — The AI agent platform for your business | Paperclip",
+        "Zeronomy — KI-Agenten-Plattform für Unternehmen | Paperclip",
+        "Zeronomy — The AI agent platform for business | Paperclip",
       ),
       description: t(
         "Zeronomy bündelt {agents} KI-Agenten in {departments} Abteilungen auf der Plattform Paperclip. Agenten erledigen die Arbeit, Menschen entscheiden. Jetzt Erstgespräch vereinbaren.",

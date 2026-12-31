@@ -14,7 +14,7 @@
   --ink: #101210;
   --ink-soft: #161916;
   --muted: #5c615b;
-  --faint: #8b9089;
+  --faint: #666b64;
   --line: rgba(16, 18, 16, 0.14);
   --line-strong: rgba(16, 18, 16, 0.28);
   --line-dark: rgba(244, 241, 234, 0.16);
@@ -180,7 +180,8 @@ textarea:focus-visible {
 }
 
 .z-display--sm {
-  font-size: clamp(2.2rem, 1.5rem + 3vw, 3.6rem);
+  font-size: clamp(1.8rem, 1.2rem + 3vw, 3.6rem);
+  overflow-wrap: break-word;
 }
 
 .z-h2 {
@@ -867,7 +868,7 @@ textarea:focus-visible {
   gap: 4px 12px;
 }
 
-.z-console__head h3 {
+.z-console__head h2 {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
@@ -1035,7 +1036,7 @@ textarea:focus-visible {
   align-content: start;
 }
 
-.z-approval h3 {
+.z-approval h2 {
   margin: 4px 0 0;
   font-size: 18px;
   font-weight: 600;
@@ -2211,7 +2212,7 @@ textarea:focus-visible {
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
   font-family: var(--font-sans);
 }
 
@@ -2429,7 +2430,7 @@ textarea:focus-visible {
   border-radius: var(--radius-sm);
   background: var(--paper-soft);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -2587,6 +2588,7 @@ textarea:focus-visible {
 
 .z-legal__head .z-display--sm {
   margin-bottom: 12px;
+  hyphens: auto;
 }
 
 .z-legal__body {
@@ -2790,7 +2792,7 @@ textarea:focus-visible {
   margin-top: 40px;
   padding-top: 18px;
   border-top: 1px solid var(--line-dark);
-  color: rgba(244, 241, 234, 0.45);
+  color: rgba(244, 241, 234, 0.62);
   font-size: 12px;
 }
 

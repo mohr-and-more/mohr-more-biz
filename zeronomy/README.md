@@ -1,7 +1,7 @@
 # Zeronomy.tech — Quellen der Website
 
 Eigenständige Produkt-Website für **Zeronomy.tech** und die Plattform **Paperclip**.
-Statischer Build, keine Laufzeit-Abhängigkeiten, kein Tracking, keine Cookies.
+Statischer Build, keine Laufzeit-Abhängigkeiten, keine Cookies; Reichweitenmessung nur über Cloudflare Web Analytics (cookielos, vom Zonen-Betreiber eingespeist).
 Gehostet auf Cloudflare Pages (Projekt `zeronomy`), Deploy über
 `.github/workflows/deploy.yml` (Job `deploy-zeronomy`).
 
@@ -78,6 +78,7 @@ Formular zeigt dann einen Hinweis und einen E-Mail-Fallback auf
 ## Rechtliches
 
 Betreiberin der Website ist MOHR & MORE Business, Gunnar Mohr & Gregor Mohr,
-Köln (Impressum und Datenschutzerklärung im Build). Externe Ressource sind
-nur die Google Fonts (Geist, Geist Mono, Instrument Serif); Hinweise dazu
-stehen in der Datenschutzerklärung.
+Köln (Impressum und Datenschutzerklärung im Build). Externe Ressourcen sind
+die Google Fonts (Geist, Geist Mono, Instrument Serif) und das cookielose
+Cloudflare-Web-Analytics-Skript; Hinweise dazu stehen in der
+Datenschutzerklärung.

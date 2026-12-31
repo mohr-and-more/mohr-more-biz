@@ -15,8 +15,8 @@ export default {
     siteName: t("Zeronomy.tech", "Zeronomy.tech"),
     themeColor: "#f4f1ea",
     defaultTitle: t(
-      "Zeronomy — Die KI-Agenten-Plattform für Ihr Unternehmen | Paperclip",
-      "Zeronomy — The AI agent platform for your business | Paperclip",
+      "Zeronomy — KI-Agenten-Plattform für Unternehmen | Paperclip",
+      "Zeronomy — The AI agent platform for business | Paperclip",
     ),
     defaultDescription: t(
       "Zeronomy bündelt {agents} KI-Agenten in {departments} Abteilungen auf der Plattform Paperclip. Agenten erledigen die Arbeit, Menschen entscheiden.",
@@ -278,8 +278,8 @@ export default {
         no: "02",
         title: t("Erstgespräch", "Intro call"),
         text: t(
-          "30 Minuten: Prozess, Systeme, Grenzen und Messgröße.",
-          "30 minutes: process, systems, boundaries and success measure.",
+          "Wir klären Prozess, Systeme, Grenzen und Messgröße.",
+          "We clarify process, systems, boundaries and success measure.",
         ),
       },
       {
@@ -295,7 +295,7 @@ export default {
 
   faqPage: {
     meta: {
-      title: t("Häufige Fragen zu Paperclip, Preisen und Sicherheit | Zeronomy", "Frequently asked questions about Paperclip, pricing and security | Zeronomy"),
+      title: t("Häufige Fragen zu Paperclip, Preisen und Sicherheit | Zeronomy", "FAQ on Paperclip, pricing and security | Zeronomy"),
       description: t(
         "Antworten auf die häufigsten Fragen: Was Paperclip ist, wie der Einstieg läuft, was es kostet und wie Menschen die Kontrolle behalten.",
         "Answers to the most common questions: what Paperclip is, how to get started, what it costs and how people stay in control.",
@@ -570,8 +570,8 @@ export default {
           id: "cookies",
           title: t("5. Cookies, Tracking und Analyse", "5. Cookies, tracking and analytics"),
           html: t(
-            "<p>Diese Website setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste. Es werden keine Nutzerprofile gebildet.</p>",
-            "<p>This website does not set cookies and does not use analytics or tracking services. No user profiles are created.</p>",
+            "<p>Diese Website setzt keine Cookies. Der Seitenbetreiber nutzt Cloudflare Web Analytics zur cookielosen Reichweitenmessung; dabei werden keine Cookies gesetzt und keine Nutzerprofile gebildet. Cloudflare liefert dafür ein Skript von static.cloudflareinsights.com aus. Weitere Analyse- oder Tracking-Dienste verwenden wir nicht.</p>",
+            "<p>This website does not set cookies. The site operator uses Cloudflare Web Analytics for cookieless audience measurement; it sets no cookies and creates no user profiles. Cloudflare delivers a script from static.cloudflareinsights.com for this purpose. We do not use any other analytics or tracking services.</p>",
           ),
         },
         {

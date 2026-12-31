@@ -373,14 +373,14 @@ function renderConsole(site, lang, data) {
     "            </div>",
     '            <div class="z-console__body">',
     `              <section class="z-console__panel" id="z-s-panel-tasks" role="tabpanel" aria-labelledby="z-s-tab-tasks" data-console-panel="tasks">`,
-    `                <div class="z-console__head"><h3>${esc(c.tasksTitle)}</h3><span>${esc(c.tasksNote)}</span></div>`,
+    `                <div class="z-console__head"><h2>${esc(c.tasksTitle)}</h2><span>${esc(c.tasksNote)}</span></div>`,
     '                <ul class="z-tasks">',
     tasks,
     "                </ul>",
     `                <p class="z-console__line">${esc(c.tasksFoot)}</p>`,
     "              </section>",
     `              <section class="z-console__panel" id="z-s-panel-agents" role="tabpanel" aria-labelledby="z-s-tab-agents" data-console-panel="agents">`,
-    `                <div class="z-console__head"><h3>${esc(c.agentsTitle)}</h3><span>${esc(c.agentsNote)}</span></div>`,
+    `                <div class="z-console__head"><h2>${esc(c.agentsTitle)}</h2><span>${esc(c.agentsNote)}</span></div>`,
     '                <ul class="z-bars">',
     deptRows,
     "                </ul>",
@@ -389,7 +389,7 @@ function renderConsole(site, lang, data) {
     `              <section class="z-console__panel" id="z-s-panel-approval" role="tabpanel" aria-labelledby="z-s-tab-approval" data-console-panel="approval">`,
     `                <div class="z-approval" data-approval data-state="open" data-chip-open="${esc(c.approvalTitle)}" data-chip-approved="${esc(c.approvedChip)}" data-chip-rejected="${esc(c.rejectedChip)}" data-msg-approved="${esc(c.approvedMsg)}" data-msg-rejected="${esc(c.rejectedMsg)}">`,
     `                  <span class="z-chip" data-state="review" data-approval-chip>${esc(c.approvalTitle)}</span>`,
-    `                  <h3>${esc(c.approvalTask)}</h3>`,
+    `                  <h2>${esc(c.approvalTask)}</h2>`,
     `                  <p class="z-approval__by">${esc(c.approvalBy)}</p>`,
     `                  <p>${esc(c.approvalBody)}</p>`,
     `                  <p class="z-approval__msg" data-approval-msg role="status" aria-live="polite" hidden></p>`,
@@ -1318,8 +1318,12 @@ export function renderAgents(site, lang, page, data) {
   const cards = data.agents
     .map((agent) => {
       const deptName = lang === "de" ? agent.deptDe : agent.deptEn;
+      const title = lang === "de" ? agent.title : agent.titleEn || agent.title;
+      const desc = lang === "de" ? agent.descDe : agent.descEn;
+      const norm = (value) => String(value).trim().replace(/\.$/, "").toLowerCase();
+      const showDesc = desc && norm(desc) !== norm(title);
       const statusLabel = page.status[agent.status] || agent.status;
-      const search = `${agent.name} ${agent.title} ${deptName} ${agent.deptDe} ${agent.deptEn}`.toLowerCase();
+      const search = `${agent.name} ${title} ${deptName} ${agent.descDe} ${agent.descEn}`.toLowerCase();
       return [
         `          <article class="z-agent" data-agent data-dept="${esc(agent.deptKey)}" data-level="${agent.level}" data-search="${esc(search)}">`,
         '            <div class="z-agent__top">',
@@ -1327,8 +1331,8 @@ export function renderAgents(site, lang, page, data) {
         `              <span class="z-mono z-mono--muted">${esc(lang === "de" ? agent.levelLabelDe : agent.levelLabelEn)}</span>`,
         "            </div>",
         `            <h3 class="z-agent__name">${esc(agent.name)}</h3>`,
-        `            <p class="z-agent__title">${esc(agent.title)}</p>`,
-        `            <p class="z-agent__desc">${esc(lang === "de" ? agent.descDe : agent.descEn)}</p>`,
+        `            <p class="z-agent__title">${esc(title)}</p>`,
+        showDesc ? `            <p class="z-agent__desc">${esc(desc)}</p>` : "",,
         '            <div class="z-agent__foot">',
         `              <span class="z-agent__dept">${esc(deptName)}</span>`,
         `              <span class="z-status" data-status="${esc(agent.status)}" title="${esc(page.directory.statusLabel)}: ${esc(statusLabel)}"><i aria-hidden="true"></i>${esc(statusLabel)}</span>`,

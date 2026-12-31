@@ -106,20 +106,32 @@ function buildData(raw) {
     securityAgents: securityDept ? securityDept.count : 0,
   };
 
-  const agents = raw.map((agent) => ({
-    name: String(agent.name),
-    title: String(agent.title ?? ""),
-    status: statuses.has(agent.status) ? agent.status : "idle",
-    level: agent.level,
-    levelLabelDe: String(agent.levelLabel?.de ?? `Ebene ${agent.level}`),
-    levelLabelEn: String(agent.levelLabel?.en ?? `Level ${agent.level}`),
-    descDe: String(agent.desc?.de ?? ""),
-    descEn: String(agent.desc?.en ?? ""),
-    deptKey: String(agent.dept.id),
-    deptDe: String(agent.dept.de),
-    deptEn: String(agent.dept.en),
-    monogram: monogram(agent.name),
-  }));
+  // Englische Titel nur dort, wo der Quelltext einen deutschen Satz als Titel führt.
+  const titleEnOverrides = {
+    ying: "CEO assistance for innovation, creativity and speed",
+    yang: "CEO assistance for safety, quality and robustness",
+  };
+
+  const agents = raw.map((agent) => {
+    const id = String(agent.dept.id);
+    const dept = deptMap.get(id);
+    const title = String(agent.title ?? "");
+    return {
+      name: String(agent.name),
+      title,
+      titleEn: titleEnOverrides[String(agent.slug ?? "")] ?? title,
+      status: statuses.has(agent.status) ? agent.status : "idle",
+      level: agent.level,
+      levelLabelDe: String(agent.levelLabel?.de ?? `Ebene ${agent.level}`),
+      levelLabelEn: String(agent.levelLabel?.en ?? `Level ${agent.level}`),
+      descDe: String(agent.desc?.de ?? ""),
+      descEn: String(agent.desc?.en ?? ""),
+      deptKey: id,
+      deptDe: dept.de,
+      deptEn: dept.en,
+      monogram: monogram(agent.name),
+    };
+  });
 
   return { counts, departments, levels, agents };
 }
@@ -414,7 +426,7 @@ async function main() {
       "  Referrer-Policy: strict-origin-when-cross-origin",
       "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
       "  Strict-Transport-Security: max-age=31536000",
-      "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
       "",
       "/assets/*",
       "  Cache-Control: public, max-age=3600, must-revalidate",
