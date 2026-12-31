@@ -17,6 +17,7 @@
  * Es werden keine Zahlen erfunden: Alle Agentenzahlen kommen aus team-agents.ts,
  * alle Preise stehen als „Auf Anfrage“ in den Inhalten.
  */
+import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -242,6 +243,20 @@ async function main() {
   const data = buildData(rawAgents);
   const localize = makeLocalizer(data.counts);
 
+  // Assets mit Inhalts-Hash ausliefern, damit neue Deployments nicht auf das
+  // einstündig gecachte /assets/* des vorherigen Deployments treffen.
+  const assetContents = {};
+  const assetHashes = {};
+  for (const asset of ["site.css", "site.js"]) {
+    const contents = await readFile(path.join(ROOT, "zeronomy", asset), "utf8");
+    assetContents[asset] = contents;
+    assetHashes[asset] = createHash("sha256").update(contents).digest("hex").slice(0, 10);
+  }
+  const assetPaths = {
+    css: `/assets/site.${assetHashes["site.css"]}.css`,
+    js: `/assets/site.${assetHashes["site.js"]}.js`,
+  };
+
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
 
@@ -310,6 +325,7 @@ async function main() {
 
   for (const lang of LANGS) {
     const site = localize(siteSource, lang);
+    site.assets = assetPaths;
     const pagesLocalized = localize(pagesSource, lang);
     const company = localize(companySource, lang);
     siteByLang[lang] = site;
@@ -371,11 +387,9 @@ async function main() {
   }
   await writeFileAt("404.html", notFoundHtml);
 
-  // Assets
-  for (const asset of ["site.css", "site.js"]) {
-    const contents = await readFile(path.join(ROOT, "zeronomy", asset), "utf8");
-    await writeFileAt(path.join("assets", asset), contents);
-  }
+  // Assets (Inhalts-Hash im Dateinamen)
+  await writeFileAt(path.join("assets", `site.${assetHashes["site.css"]}.css`), assetContents["site.css"]);
+  await writeFileAt(path.join("assets", `site.${assetHashes["site.js"]}.js`), assetContents["site.js"]);
   const favicon = await readFile(path.join(ROOT, "zeronomy", "favicon.svg"), "utf8");
   await writeFileAt("favicon.svg", favicon);
 
@@ -429,7 +443,7 @@ async function main() {
       "  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
       "",
       "/assets/*",
-      "  Cache-Control: public, max-age=3600, must-revalidate",
+      "  Cache-Control: public, max-age=31536000, immutable",
       "",
       "/favicon.svg",
       "  Cache-Control: public, max-age=86400",
@@ -511,6 +525,9 @@ export const onRequest = async (context: MiddlewareContext): Promise<Response> =
     }
     if (!page.html.includes('lang="' + (page.route.startsWith("/en/") ? "en" : "de") + '"')) {
       problems.push(`${page.route}: html-lang stimmt nicht`);
+    }
+    if (!page.html.includes(assetPaths.css) || !page.html.includes(assetPaths.js)) {
+      problems.push(`${page.route}: Asset-Verweis fehlt`);
     }
   }
   if (pages.length !== routeKeys.length * LANGS.length) {

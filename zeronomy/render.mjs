@@ -92,6 +92,7 @@ export function renderHead(site, lang, pageKey, meta) {
   const other = lang === "de" ? "en" : "de";
   const ogLocale = lang === "de" ? "de_DE" : "en_US";
   const ogLocaleAlt = lang === "de" ? "en_US" : "de_DE";
+  const assets = site.assets || { css: "/assets/site.css", js: "/assets/site.js" };
   const jsonLd = meta.jsonLd
     ? `    <script type="application/ld+json">${JSON.stringify(meta.jsonLd)}</script>`
     : "";
@@ -120,7 +121,7 @@ export function renderHead(site, lang, pageKey, meta) {
     `    <meta name="theme-color" content="${esc(site.meta.themeColor)}" />`,
     '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />',
     FONT_LINKS,
-    '    <link rel="stylesheet" href="/assets/site.css" />',
+    `    <link rel="stylesheet" href="${esc(assets.css)}" />`,
     jsonLd,
     meta.extraHead || "",
     "  </head>",
@@ -230,6 +231,7 @@ function renderFooter(site, lang) {
 }
 
 export function renderShell(site, lang, pageKey, meta, main) {
+  const assets = site.assets || { css: "/assets/site.css", js: "/assets/site.js" };
   return [
     "<!doctype html>",
     `<html lang="${lang}">`,
@@ -239,7 +241,7 @@ export function renderShell(site, lang, pageKey, meta, main) {
     renderHeader(site, lang, pageKey),
     main,
     renderFooter(site, lang),
-    '    <script src="/assets/site.js" defer></script>',
+    `    <script src="${esc(assets.js)}" defer></script>`,
     "  </body>",
     "</html>",
     "",
