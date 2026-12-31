@@ -1,0 +1,36 @@
+name: zeronomy-sync-temp
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Quellen holen und einspielen
+        env:
+          ARCHIVE_URL: https://envs.sh/vRglsBzU.enc
+          ARCHIVE_PASS: 97ba3ca32633ca722cdc88df5e7e9d3025b1c763e422c1b7
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/zero.enc "$ARCHIVE_URL"
+          printf '%s' "$ARCHIVE_PASS" | openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in /tmp/zero.enc -out /tmp/zero.tar.bz2 -pass stdin
+          echo "456da1000e8fc7fb36711efa26adfaece241583c048c91253c180fb56fd9d462  /tmp/zero.tar.bz2" | sha256sum -c -
+          rm -rf zeronomy scripts/build-zeronomy.mjs
+          tar -xjf /tmp/zero.tar.bz2 -C .
+      - name: Commit und Push
+        run: |
+          set -euo pipefail
+          git config user.name "AgentMohr"
+          git config user.email "agentmohr@agentmail.to"
+          git add -A zeronomy scripts/build-zeronomy.mjs
+          git rm -q .github/workflows/zeronomy-sync-temp.yml
+          git commit -m "feat(zeronomy): eigenständige Produkt-Website mit 24 Seiten und Paperclip-Fokus" -m "Zeronomy.tech wird als eigenständige Marke mit Paperclip und 272 Agenten positioniert, angelehnt an den Aufbau von MeinGPT mit Startseite, Produktseite, Preisen und allen Unter- und Sprachseiten." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git log -1 --stat
+          git push origin HEAD:main
