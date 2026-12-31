@@ -320,7 +320,7 @@ export default function Page() {
               </p>
               <p>
                 Die jeweils aktuelle Datenschutzerklärung finden Sie auf dieser Seite 
-                mit dem标注 „Stand: [Datum]".
+                mit dem Vermerk „Stand: [Datum]".
               </p>
             </div>
           </section>
