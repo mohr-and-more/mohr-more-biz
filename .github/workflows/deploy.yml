@@ -32,3 +32,36 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy out --project-name=mohr-more
+
+  # Eigenständige Zeronomy-Website (statische Seite + Kontakt-Function).
+  # Eigenes Pages-Projekt `zeronomy`, getrennt von mohr-more.biz. Der Build
+  # braucht keine npm-Pakete (nur Node-Bordmittel).
+  deploy-zeronomy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build Zeronomy site
+        run: node scripts/build-zeronomy.mjs
+
+      - name: Ensure Cloudflare Pages project exists
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create zeronomy --production-branch=main
+
+      - name: Deploy Zeronomy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out-zeronomy --project-name=zeronomy --branch=main
