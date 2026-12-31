@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zeronomy">
-  <rect width="64" height="64" rx="14" fill="#0b0e0f"/>
-  <path d="M18 18h28L18 46h28" fill="none" stroke="#9ff8f2" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/>
-  <circle cx="47" cy="18" r="4" fill="#e97a2b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Zeronomy">
+  <rect width="32" height="32" rx="8" fill="#f4f1ea"/>
+  <g transform="translate(4 4)" fill="none" stroke="#101210" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+  </g>
+  <circle cx="25.5" cy="6.5" r="2.5" fill="#2346f0"/>
 </svg>

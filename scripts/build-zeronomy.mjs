@@ -1,289 +1,528 @@
 #!/usr/bin/env node
 /**
- * Baut die eigenständige Zeronomy-Website (Cloudflare-Pages-Projekt `zeronomy`)
- * nach `out-zeronomy/`.
+ * Zeronomy.tech — statischer Build für Cloudflare Pages.
  *
- * Aufruf: node scripts/build-zeronomy.mjs
+ * Aufruf (Repo-Wurzel):  node scripts/build-zeronomy.mjs
+ * Ausgabe:               out-zeronomy/
  *
- * Grundsätze:
- * - Single source: Zahlen (Agenten, Abteilungen, Ebenen), Firmen und Design
- *   kommen aus dem Hauptprojekt (`src/data/team-agents.ts`, `src/components/
- *   stage-data.ts`, `src/app/(stage)/stage.css`, `src/app/design-system.css`).
- *   Nichts davon wird hier dupliziert.
- * - HTML baut `zeronomy/render.mjs`; diese Datei liest die Daten, füllt die
- *   Inhalte und schreibt die Dateien.
- * - Kontakt: dieselbe Pages Function wie bei mohr-more.biz. Kopiert werden nur
- *   `kontakt.ts`, `_mail.ts` und `_archive.ts`; die Middleware wird für
- *   zeronomy.tech erzeugt (www → Apex).
- * - Seiten: DE unter /, EN unter /en; Rechtstexte unter /impressum und
- *   /datenschutz (EN: /en/legal und /en/privacy); dazu 404.html.
- * - Keine Preise, keine Kundenstimmen, keine erfundenen Kennzahlen.
+ * Quellen:
+ *   zeronomy/content.site.mjs      Rahmen, Navigation, Footer, Konsole, Formular, Recht
+ *   zeronomy/content.pages.mjs     Startseite, Paperclip, Einsatzgebiete
+ *   zeronomy/content.company.mjs   Preise, Sicherheit, Integrationen, Über uns, Agenten
+ *   zeronomy/render.mjs            HTML-Renderer
+ *   zeronomy/site.css|site.js      Assets (werden unverändert kopiert)
+ *   src/data/team-agents.ts        Agentenverzeichnis (Fakten: Anzahl, Abteilungen, Ebenen)
+ *   functions/                     Pages Functions (Kontakt-API, Middleware)
+ *
+ * Es werden keine Zahlen erfunden: Alle Agentenzahlen kommen aus team-agents.ts,
+ * alle Preise stehen als „Auf Anfrage“ in den Inhalten.
  */
-import fs from "node:fs";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import deContent from "../zeronomy/content.de.mjs";
-import enContent from "../zeronomy/content.en.mjs";
-import {
-  SITE,
-  ROUTES,
-  absoluteUrl,
-  stripTags,
-  renderHome,
-  renderShell,
-  renderLegal,
-  renderNotFound,
-} from "../zeronomy/render.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+import * as R from "../zeronomy/render.mjs";
+import siteSource from "../zeronomy/content.site.mjs";
+import pagesSource from "../zeronomy/content.pages.mjs";
+import companySource from "../zeronomy/content.company.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "out-zeronomy");
-const LAST_MOD = "2026-12-31";
+const SITE = "https://zeronomy.tech";
+const LAST_MODIFIED = new Date().toISOString().slice(0, 10);
+const LANGS = ["de", "en"];
 
 // ---------------------------------------------------------------------------
-// 1) Daten aus dem Hauptprojekt lesen (Single Source)
+// 1. Agentendaten aus team-agents.ts lesen und auswerten
 // ---------------------------------------------------------------------------
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
-
-const teamSrc = read("src/data/team-agents.ts");
-const agents = (teamSrc.match(/\bslug:\s*"/g) ?? []).length;
-
-// Abteilungen nach Namen gruppieren, nicht nach id: "Technologie & Engineering"
-// und "Prototyping" teilen sich die id "engineering" (wie in stage-data.ts).
-const deptsByKey = new Map();
-for (const match of teamSrc.matchAll(
-  /dept:\s*\{\s*id:\s*"([^"]+)",\s*de:\s*"([^"]+)",\s*en:\s*"([^"]+)",\s*emoji:\s*"([^"]*)"\s*\}/g,
-)) {
-  const [, id, de, en, emoji] = match;
-  const key = `${id}|${de}|${en}`;
-  const dept = deptsByKey.get(key) ?? { id, de, en, emoji, count: 0 };
-  dept.count += 1;
-  deptsByKey.set(key, dept);
+async function loadAgents() {
+  const file = path.join(ROOT, "src", "data", "team-agents.ts");
+  const source = await readFile(file, "utf8");
+  const start = source.indexOf("= [");
+  const end = source.lastIndexOf("];");
+  if (start === -1 || end === -1 || end <= start) {
+    throw new Error("team-agents.ts: Agenten-Array nicht gefunden.");
+  }
+  const literal = source.slice(start + 2, end + 1);
+  // Die Datei enthält ein reines Objekt-Array (JS-kompatibel); kein TS-Code im Array.
+  const raw = new Function(`"use strict"; return (${literal});`)();
+  if (!Array.isArray(raw) || raw.length === 0) {
+    throw new Error("team-agents.ts: Agenten-Array ist leer.");
+  }
+  return raw;
 }
-const departments = [...deptsByKey.values()].sort(
-  (a, b) => b.count - a.count || a.de.localeCompare(b.de, "de"),
-);
 
-const levelMap = new Map();
-for (const match of teamSrc.matchAll(
-  /level:\s*(\d+),\s*levelLabel:\s*\{\s*de:\s*"([^"]+)",\s*en:\s*"([^"]+)"\s*\}/g,
-)) {
-  if (!levelMap.has(Number(match[1]))) levelMap.set(Number(match[1]), { de: match[2], en: match[3] });
+function monogram(name) {
+  const parts = String(name)
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "–";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
 }
-const levels = [...levelMap.entries()]
-  .sort((a, b) => a[0] - b[0])
-  .map(([level, label]) => ({
-    level,
-    de: label.de.replace(/^(Ebene|Level)\s*\d+\s*·\s*/, ""),
-    en: label.en.replace(/^(Ebene|Level)\s*\d+\s*·\s*/, ""),
+
+function buildData(raw) {
+  const deptMap = new Map();
+  const levelMap = new Map();
+  const statuses = new Set(["active", "idle", "running", "error"]);
+
+  for (const agent of raw) {
+    if (!agent || !agent.name || !agent.dept || typeof agent.level !== "number") {
+      throw new Error("team-agents.ts: Eintrag ohne name/dept/level.");
+    }
+    const id = String(agent.dept.id);
+    if (!deptMap.has(id)) {
+      deptMap.set(id, {
+        key: id,
+        de: String(agent.dept.de),
+        en: String(agent.dept.en),
+        count: 0,
+      });
+    }
+    deptMap.get(id).count += 1;
+
+    if (!levelMap.has(agent.level)) {
+      levelMap.set(agent.level, {
+        level: agent.level,
+        de: String(agent.levelLabel?.de ?? `Ebene ${agent.level}`),
+        en: String(agent.levelLabel?.en ?? `Level ${agent.level}`),
+      });
+    }
+  }
+
+  const departments = [...deptMap.values()].sort(
+    (a, b) => b.count - a.count || a.de.localeCompare(b.de, "de")
+  );
+  const levels = [...levelMap.values()].sort((a, b) => a.level - b.level);
+  const securityDept = departments.find((d) => d.key === "security");
+
+  const counts = {
+    agents: raw.length,
+    departments: departments.length,
+    levels: levels.length,
+    securityAgents: securityDept ? securityDept.count : 0,
+  };
+
+  const agents = raw.map((agent) => ({
+    name: String(agent.name),
+    title: String(agent.title ?? ""),
+    status: statuses.has(agent.status) ? agent.status : "idle",
+    level: agent.level,
+    levelLabelDe: String(agent.levelLabel?.de ?? `Ebene ${agent.level}`),
+    levelLabelEn: String(agent.levelLabel?.en ?? `Level ${agent.level}`),
+    descDe: String(agent.desc?.de ?? ""),
+    descEn: String(agent.desc?.en ?? ""),
+    deptKey: String(agent.dept.id),
+    deptDe: String(agent.dept.de),
+    deptEn: String(agent.dept.en),
+    monogram: monogram(agent.name),
   }));
 
-const stageDataSrc = read("src/components/stage-data.ts");
-const firmsStart = stageDataSrc.indexOf("export const GROUP_FIRMS");
-const firmsBlock = stageDataSrc.slice(firmsStart, stageDataSrc.indexOf("];", firmsStart));
-const firms = [...firmsBlock.matchAll(
-  /\{\s*name:\s*"([^"]+)",\s*field:\s*"([^"]+)",\s*fieldEn:\s*"([^"]+)",?\s*(?:url:\s*"([^"]+)")?\s*\}/g,
-)].map((match) => ({
-  name: match[1],
-  field: match[2],
-  fieldEn: match[3],
-  url: match[4] ?? "",
-}));
+  return { counts, departments, levels, agents };
+}
 
-const securityDept =
-  departments.find((dept) => dept.de === "IT-Sicherheit") ??
-  departments.find((dept) => dept.en === "IT Security");
-
-const countedAgents = departments.reduce((sum, dept) => sum + dept.count, 0);
-if (agents < 1 || countedAgents !== agents || departments.length < 1 || levels.length < 1 || firms.length < 1) {
-  throw new Error(
-    `Zeronomy: Quelldaten unvollständig (agents=${agents}, counted=${countedAgents}, departments=${departments.length}, levels=${levels.length}, firms=${firms.length})`,
+// ---------------------------------------------------------------------------
+// 2. Lokalisierung (de/en-Paare) und Platzhalter
+// ---------------------------------------------------------------------------
+function isPair(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  return (
+    keys.length === 2 &&
+    keys.includes("de") &&
+    keys.includes("en") &&
+    typeof value.de === "string" &&
+    typeof value.en === "string"
   );
 }
 
-// ---------------------------------------------------------------------------
-// 2) Inhalte vorbereiten
-// ---------------------------------------------------------------------------
-const baseVars = {
-  agents: String(agents),
-  departments: String(departments.length),
-  levels: String(levels.length),
-  firms: String(firms.length),
-  securityAgents: String(securityDept ? securityDept.count : 0),
-  owners: "2",
-};
+function makeLocalizer(counts) {
+  const fill = (text) =>
+    String(text).replace(/\{(agents|departments|levels|securityAgents)\}/g, (_, key) =>
+      String(counts[key])
+    );
 
-function fill(value, vars) {
-  if (typeof value === "string") {
-    return value.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? vars[key] : match));
-  }
-  if (Array.isArray(value)) return value.map((item) => fill(item, vars));
-  if (value && typeof value === "object") {
-    const result = {};
-    for (const [key, item] of Object.entries(value)) result[key] = fill(item, vars);
-    return result;
-  }
-  return value;
-}
-
-const CONTENT = {
-  de: fill(deContent, { ...baseVars, levelsList: levels.map((l) => l.de).join(" · ") }),
-  en: fill(enContent, { ...baseVars, levelsList: levels.map((l) => l.en).join(" · ") }),
-};
-
-const OUTPUT_FILES = {
-  home: { de: "index.html", en: "en/index.html" },
-  impressum: { de: "impressum/index.html", en: "en/legal/index.html" },
-  datenschutz: { de: "datenschutz/index.html", en: "en/privacy/index.html" },
-};
-
-// ---------------------------------------------------------------------------
-// 3) Schreiben
-// ---------------------------------------------------------------------------
-fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(OUT, { recursive: true });
-
-const written = [];
-function write(rel, content) {
-  const target = path.join(OUT, rel);
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, content, "utf8");
-  written.push(rel);
-}
-
-// Startseite DE + EN (mit WebSite- und FAQ-JSON-LD)
-for (const lang of ["de", "en"]) {
-  const c = CONTENT[lang];
-  const meta = {
-    title: c.meta.title,
-    description: c.meta.description,
-    canonical: absoluteUrl(ROUTES.home[lang]),
-    altDe: absoluteUrl(ROUTES.home.de),
-    altEn: absoluteUrl(ROUTES.home.en),
-    extraHead: "",
+  const localize = (value, lang) => {
+    if (typeof value === "string") return fill(value);
+    if (Array.isArray(value)) return value.map((item) => localize(item, lang));
+    if (value && typeof value === "object") {
+      if (isPair(value)) return fill(value[lang]);
+      const out = {};
+      for (const key of Object.keys(value)) out[key] = localize(value[key], lang);
+      return out;
+    }
+    return value;
   };
-  const jsonLd = [
+
+  return localize;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Strukturierte Daten (JSON-LD)
+// ---------------------------------------------------------------------------
+function buildJsonLd(lang, description, faqItems, includeWebsite) {
+  const graph = [
     {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
+      "@type": "Organization",
+      "@id": `${SITE}/#organization`,
       name: "Zeronomy.tech",
-      url: "https://zeronomy.tech/",
-      inLanguage: ["de", "en"],
-      description: c.meta.description,
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: c.faq.items.map((item) => ({
-        "@type": "Question",
-        name: stripTags(item.q),
-        acceptedAnswer: { "@type": "Answer", text: stripTags(item.a) },
-      })),
+      url: `${SITE}/`,
+      email: "info@mohr-more.biz",
+      description,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: lang === "de" ? "Köln" : "Cologne",
+        addressCountry: "DE",
+      },
     },
   ];
-  meta.extraHead = `    <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
-  write(
-    OUTPUT_FILES.home[lang],
-    renderShell(c, lang, "home", meta, renderHome(c, lang, departments, firms)),
-  );
-}
-
-// Rechtstexte
-for (const key of ["impressum", "datenschutz"]) {
-  for (const lang of ["de", "en"]) {
-    const c = CONTENT[lang];
-    const l = c.legal[key];
-    const meta = {
-      title: l.metaTitle,
-      description: l.metaDescription,
-      canonical: absoluteUrl(ROUTES[key][lang]),
-      altDe: absoluteUrl(ROUTES[key].de),
-      altEn: absoluteUrl(ROUTES[key].en),
-    };
-    write(OUTPUT_FILES[key][lang], renderShell(c, lang, key, meta, renderLegal(c, lang, key)));
+  if (includeWebsite) {
+    graph.push({
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      url: `${SITE}/`,
+      name: "Zeronomy.tech",
+      inLanguage: lang,
+      publisher: { "@id": `${SITE}/#organization` },
+    });
   }
+  if (faqItems && faqItems.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: faqItems.map((item) => ({
+        "@type": "Question",
+        name: R.stripTags(item.q),
+        acceptedAnswer: { "@type": "Answer", text: R.stripTags(item.a) },
+      })),
+    });
+  }
+  return { "@context": "https://schema.org", "@graph": graph };
 }
 
-// 404 (deutsch, noindex)
-{
-  const c = CONTENT.de;
-  const meta = {
-    title: c.notFound.metaTitle,
-    description: c.notFound.text,
-    canonical: absoluteUrl("/"),
+// ---------------------------------------------------------------------------
+// 4. Seiten bauen
+// ---------------------------------------------------------------------------
+const routeKeys = R.PAGE_KEYS;
+
+function buildPageMeta(lang, key, { title, description, faq = [], website = false }, organizationText) {
+  if (typeof title !== "string" || !title.trim()) {
+    throw new Error(`Meta-Titel fehlt: ${key}/${lang}`);
+  }
+  if (typeof description !== "string" || !description.trim()) {
+    throw new Error(`Meta-Beschreibung fehlt: ${key}/${lang}`);
+  }
+  const routes = R.PAGE_ROUTES[key];
+  return {
+    title,
+    description,
+    canonical: SITE + routes[lang],
+    altDe: SITE + routes.de,
+    altEn: SITE + routes.en,
+    jsonLd: buildJsonLd(lang, organizationText, faq, website),
+  };
+}
+
+async function main() {
+  const rawAgents = await loadAgents();
+  const data = buildData(rawAgents);
+  const localize = makeLocalizer(data.counts);
+
+  await rm(OUT, { recursive: true, force: true });
+  await mkdir(OUT, { recursive: true });
+
+  const pages = []; // { route, html }
+  const siteByLang = {};
+
+  const pageBuilders = {
+    home: (ctx) => ({
+      main: R.renderHome(ctx.site, ctx.lang, ctx.pages.home, ctx.data),
+      title: ctx.pages.home.meta.title,
+      description: ctx.pages.home.meta.description,
+      faq: ctx.pages.home.faq.items,
+      website: true,
+    }),
+    paperclip: (ctx) => ({
+      main: R.renderPaperclip(ctx.site, ctx.lang, ctx.pages.paperclip, ctx.data),
+      title: ctx.pages.paperclip.meta.title,
+      description: ctx.pages.paperclip.meta.description,
+      faq: ctx.pages.paperclip.faq.items,
+    }),
+    useCases: (ctx) => ({
+      main: R.renderUseCases(ctx.site, ctx.lang, ctx.pages.useCases),
+      title: ctx.pages.useCases.meta.title,
+      description: ctx.pages.useCases.meta.description,
+    }),
+    pricing: (ctx) => ({
+      main: R.renderPricing(ctx.site, ctx.lang, ctx.company.pricing),
+      title: ctx.company.pricing.meta.title,
+      description: ctx.company.pricing.meta.description,
+      faq: ctx.company.pricing.faq.items,
+    }),
+    security: (ctx) => ({
+      main: R.renderSecurity(ctx.site, ctx.lang, ctx.company.security),
+      title: ctx.company.security.meta.title,
+      description: ctx.company.security.meta.description,
+      faq: ctx.company.security.faq.items,
+    }),
+    integrations: (ctx) => ({
+      main: R.renderIntegrations(ctx.site, ctx.lang, ctx.company.integrations),
+      title: ctx.company.integrations.meta.title,
+      description: ctx.company.integrations.meta.description,
+      faq: ctx.company.integrations.faq.items,
+    }),
+    about: (ctx) => ({
+      main: R.renderAbout(ctx.site, ctx.lang, ctx.company.about),
+      title: ctx.company.about.meta.title,
+      description: ctx.company.about.meta.description,
+    }),
+    agents: (ctx) => ({
+      main: R.renderAgents(ctx.site, ctx.lang, ctx.company.agents, ctx.data),
+      title: ctx.company.agents.meta.title,
+      description: ctx.company.agents.meta.description,
+    }),
+    contact: (ctx) => ({
+      main: R.renderContact(ctx.site, ctx.lang, ctx.site.contactPage),
+      title: ctx.site.contactPage.meta.title,
+      description: ctx.site.contactPage.meta.description,
+    }),
+    faq: (ctx) => ({
+      main: R.renderFaqPage(ctx.site, ctx.lang, ctx.site.faqPage),
+      title: ctx.site.faqPage.meta.title,
+      description: ctx.site.faqPage.meta.description,
+      faq: ctx.site.faqPage.groups.flatMap((group) => group.items),
+    }),
+  };
+
+  for (const lang of LANGS) {
+    const site = localize(siteSource, lang);
+    const pagesLocalized = localize(pagesSource, lang);
+    const company = localize(companySource, lang);
+    siteByLang[lang] = site;
+    const ctx = { lang, site, pages: pagesLocalized, company, data };
+    const organizationText = localize(siteSource.meta.defaultDescription, lang);
+
+    for (const key of routeKeys) {
+      let result;
+      if (key === "impressum" || key === "datenschutz") {
+        const doc = site.legal[key];
+        result = {
+          main: R.renderLegal(site, lang, key, doc),
+          title: doc.metaTitle,
+          description: doc.metaDescription,
+        };
+      } else {
+        const builder = pageBuilders[key];
+        if (!builder) throw new Error(`Kein Builder für Seite: ${key}`);
+        result = builder(ctx);
+      }
+      const meta = buildPageMeta(lang, key, result, organizationText);
+      const html = R.renderShell(site, lang, key, meta, result.main);
+      pages.push({ route: R.PAGE_ROUTES[key][lang], html });
+    }
+  }
+
+  // 404 (deutsch, noindex)
+  const nfSite = siteByLang.de;
+  const nfMeta = {
+    title: nfSite.notFound.metaTitle,
+    description: nfSite.notFound.text,
+    canonical: `${SITE}/404.html`,
     noindex: true,
   };
-  write("404.html", renderShell(c, "de", "notfound", meta, renderNotFound(c)));
-}
+  const notFoundHtml = R.renderShell(
+    nfSite,
+    "de",
+    "home",
+    nfMeta,
+    R.renderNotFound(nfSite, "de", nfSite.notFound)
+  );
 
-// Assets: Design aus dem Hauptprojekt + eigene Dateien
-write("assets/base.css", read("zeronomy/base.css"));
-write("assets/design-system.css", read("src/app/design-system.css"));
-write("assets/stage.css", read("src/app/(stage)/stage.css"));
-write("assets/zeronomy.css", read("zeronomy/zeronomy.css"));
-write("assets/zeronomy.js", read("zeronomy/zeronomy.js"));
-write("favicon.svg", read("zeronomy/favicon.svg"));
-
-// Pages Functions: nur der Kontakt-Pfad + www→Apex-Middleware für zeronomy.tech
-for (const file of ["kontakt.ts", "_mail.ts", "_archive.ts"]) {
-  write(`functions/api/${file}`, read(`functions/api/${file}`));
-}
-const middleware = read("functions/_middleware.ts")
-  .replaceAll("mohr-more.biz", "zeronomy.tech")
-  .replaceAll("`mohr-more`", "`zeronomy`");
-write("functions/_middleware.ts", middleware);
-
-// Header, robots, sitemap
-write(
-  "_headers",
-  [
-    "/*",
-    "  X-Content-Type-Options: nosniff",
-    "  Referrer-Policy: strict-origin-when-cross-origin",
-    "  X-Frame-Options: DENY",
-    "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
-    "",
-  ].join("\n"),
-);
-write(
-  "robots.txt",
-  ["User-agent: *", "Allow: /", "", `Sitemap: ${SITE}/sitemap.xml`, ""].join("\n"),
-);
-
-const sitemapEntries = [];
-for (const page of ["home", "impressum", "datenschutz"]) {
-  for (const lang of ["de", "en"]) {
-    sitemapEntries.push(
-      [
-        "  <url>",
-        `    <loc>${absoluteUrl(ROUTES[page][lang])}</loc>`,
-        `    <lastmod>${LAST_MOD}</lastmod>`,
-        `    <xhtml:link rel="alternate" hreflang="de" href="${absoluteUrl(ROUTES[page].de)}" />`,
-        `    <xhtml:link rel="alternate" hreflang="en" href="${absoluteUrl(ROUTES[page].en)}" />`,
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${absoluteUrl(ROUTES[page].de)}" />`,
-        "  </url>",
-      ].join("\n"),
-    );
+  // -------------------------------------------------------------------------
+  // 5. Seiten schreiben
+  // -------------------------------------------------------------------------
+  async function writeFileAt(relative, contents) {
+    const target = path.join(OUT, relative);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, contents, "utf8");
+    return target;
   }
-}
-write(
-  "sitemap.xml",
-  [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-    ...sitemapEntries,
-    "</urlset>",
-    "",
-  ].join("\n"),
-);
 
-// ---------------------------------------------------------------------------
-// 4) Zusammenfassung
-// ---------------------------------------------------------------------------
-console.log("Zeronomy-Website gebaut:", path.relative(ROOT, OUT) + "/");
-console.log(
-  `  Quellen: ${agents} Agenten, ${departments.length} Abteilungen, ${levels.length} Ebenen, ${firms.length} Firmen, ${securityDept ? securityDept.count : 0} in der IT-Sicherheit`,
-);
-console.log(`  Dateien: ${written.length}`);
-for (const rel of written.filter((item) => item.endsWith(".html") || item === "sitemap.xml")) {
-  console.log(`  - ${rel}`);
+  for (const page of pages) {
+    const relative =
+      page.route === "/"
+        ? "index.html"
+        : path.join(page.route.replace(/^\/+|\/+$/g, ""), "index.html");
+    await writeFileAt(relative, page.html);
+  }
+  await writeFileAt("404.html", notFoundHtml);
+
+  // Assets
+  for (const asset of ["site.css", "site.js"]) {
+    const contents = await readFile(path.join(ROOT, "zeronomy", asset), "utf8");
+    await writeFileAt(path.join("assets", asset), contents);
+  }
+  const favicon = await readFile(path.join(ROOT, "zeronomy", "favicon.svg"), "utf8");
+  await writeFileAt("favicon.svg", favicon);
+
+  // robots.txt
+  await writeFileAt(
+    "robots.txt",
+    ["User-agent: *", "Allow: /", "Disallow: /api/", "", `Sitemap: ${SITE}/sitemap.xml`, ""].join(
+      "\n"
+    )
+  );
+
+  // sitemap.xml mit hreflang-Alternativen
+  const sitemapUrls = [];
+  for (const key of routeKeys) {
+    const routes = R.PAGE_ROUTES[key];
+    for (const lang of LANGS) {
+      sitemapUrls.push(
+        [
+          "  <url>",
+          `    <loc>${SITE}${routes[lang]}</loc>`,
+          `    <lastmod>${LAST_MODIFIED}</lastmod>`,
+          `    <xhtml:link rel="alternate" hreflang="de" href="${SITE}${routes.de}"/>`,
+          `    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${routes.en}"/>`,
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${routes.de}"/>`,
+          "  </url>",
+        ].join("\n")
+      );
+    }
+  }
+  await writeFileAt(
+    "sitemap.xml",
+    [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+      ...sitemapUrls,
+      "</urlset>",
+      "",
+    ].join("\n")
+  );
+
+  // Sicherheits-Header (Cloudflare Pages _headers)
+  await writeFileAt(
+    "_headers",
+    [
+      "/*",
+      "  X-Content-Type-Options: nosniff",
+      "  X-Frame-Options: DENY",
+      "  Referrer-Policy: strict-origin-when-cross-origin",
+      "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
+      "  Strict-Transport-Security: max-age=31536000",
+      "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "",
+      "/assets/*",
+      "  Cache-Control: public, max-age=3600, must-revalidate",
+      "",
+      "/favicon.svg",
+      "  Cache-Control: public, max-age=86400",
+      "",
+    ].join("\n")
+  );
+
+  // -------------------------------------------------------------------------
+  // 6. Pages Functions nach out-zeronomy/functions kopieren
+  // -------------------------------------------------------------------------
+  const functionsOut = path.join(OUT, "functions");
+  await mkdir(path.join(functionsOut, "api"), { recursive: true });
+
+  for (const name of ["kontakt.ts", "_mail.ts", "_archive.ts"]) {
+    let code = await readFile(path.join(ROOT, "functions", "api", name), "utf8");
+    if (name === "_mail.ts") {
+      // Herkunft der Anfrage auf die Zeronomy-Domain umstellen; Empfänger- und
+      // Absenderadressen bleiben die Postfächer des Betreibers (MOHR & MORE).
+      code = code.replaceAll("mohr-more.biz/api/kontakt", "zeronomy.tech/api/kontakt");
+    }
+    await writeFile(path.join(functionsOut, "api", name), code, "utf8");
+  }
+
+  // Middleware: www.zeronomy.tech → zeronomy.tech (301). Alle anderen Hosts
+  // (Apex, *.pages.dev) werden unverändert durchgereicht.
+  const middleware = `/**
+ * Cloudflare Pages Function — www auf Apex umleiten
+ *
+ * www.zeronomy.tech leitet mit einem permanenten 301 auf dieselbe URL unter
+ * zeronomy.tech um (Pfad und Query-String bleiben erhalten). Alle anderen
+ * Hosts (Apex, *.pages.dev) werden unverändert durchgereicht, damit /api/*
+ * und Vorschau-Deployments weiter funktionieren.
+ */
+
+const APEX_HOST = "zeronomy.tech";
+const WWW_HOST = \`www.\${APEX_HOST}\`;
+
+interface MiddlewareContext {
+  request: Request;
+  next: () => Promise<Response>;
 }
+
+export const onRequest = async (context: MiddlewareContext): Promise<Response> => {
+  const url = new URL(context.request.url);
+  const headerHost = (context.request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  const requestHost = (url.hostname || headerHost).toLowerCase();
+
+  if (requestHost === WWW_HOST || headerHost === WWW_HOST) {
+    const target = new URL(\`\${url.pathname}\${url.search}\`, \`https://\${APEX_HOST}\`);
+    return Response.redirect(target.toString(), 301);
+  }
+
+  return context.next();
+};
+`;
+  await writeFile(path.join(functionsOut, "_middleware.ts"), middleware, "utf8");
+
+  // -------------------------------------------------------------------------
+  // 7. Prüfungen
+  // -------------------------------------------------------------------------
+  const problems = [];
+  const placeholderRe = /\{(agents|departments|levels|securityAgents)\}/;
+  const allHtml = [...pages, { route: "/404.html", html: notFoundHtml }];
+  const titles = new Map();
+  for (const page of allHtml) {
+    if (placeholderRe.test(page.html)) {
+      problems.push(`${page.route}: unersetzter Platzhalter`);
+    }
+    if (/>undefined<|"undefined"|undefined (Agenten|agents|Abteilungen|departments)/.test(page.html)) {
+      problems.push(`${page.route}: "undefined" im HTML`);
+    }
+    const titleMatch = page.html.match(/<title>([^<]+)<\/title>/);
+    if (!titleMatch) problems.push(`${page.route}: <title> fehlt`);
+    else if (titles.has(titleMatch[1])) {
+      problems.push(`${page.route}: doppelter Titel mit ${titles.get(titleMatch[1])}`);
+    } else titles.set(titleMatch[1], page.route);
+    if (page.route !== "/404.html" && !page.html.includes('rel="canonical"')) {
+      problems.push(`${page.route}: Canonical fehlt`);
+    }
+    if (!page.html.includes('lang="' + (page.route.startsWith("/en/") ? "en" : "de") + '"')) {
+      problems.push(`${page.route}: html-lang stimmt nicht`);
+    }
+  }
+  if (pages.length !== routeKeys.length * LANGS.length) {
+    problems.push(`Seitenzahl unerwartet: ${pages.length}`);
+  }
+  if (data.counts.departments < 1 || data.counts.securityAgents < 1) {
+    problems.push("Abteilungen oder IT-Sicherheit konnten nicht ermittelt werden");
+  }
+  if (problems.length > 0) {
+    console.error("Build-Prüfung fehlgeschlagen:");
+    for (const problem of problems) console.error(" - " + problem);
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log("Zeronomy.tech gebaut:");
+  console.log(
+    `  Agenten: ${data.counts.agents} · Abteilungen: ${data.counts.departments} · Ebenen: ${data.counts.levels} · IT-Sicherheit: ${data.counts.securityAgents}`
+  );
+  console.log(`  Seiten: ${pages.length} + 404 · Ausgabe: ${path.relative(ROOT, OUT)}/`);
+  console.log(`  Stand: ${LAST_MODIFIED}`);
+}
+
+main().catch((error) => {
+  console.error("Build abgebrochen:", error);
+  process.exitCode = 1;
+});
