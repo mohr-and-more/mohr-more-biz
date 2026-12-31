@@ -43,7 +43,7 @@ export function EnCaseDetailPage({ caseStudy }: Props) {
           </nav>
 
           <div className="mm-hero-text">
-            <span className="mm-tag" style={{ textTransform: "capitalize" }}>{caseStudy.branch}</span>
+            <span className="mm-tag">{caseStudy.branchLabel}</span>
             <h1 id="case-hero-title" style={{ marginTop: "var(--mm-space-3)" }}>
               {caseStudy.title}
             </h1>

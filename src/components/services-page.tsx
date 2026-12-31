@@ -191,7 +191,7 @@ export function LeistungenPage() {
       >
         <div className="mm-container">
           <header style={{ marginBottom: "var(--mm-space-10)" }}>
-            <span className="mm-tag">MMB-471 · 6 Services</span>
+            <span className="mm-tag">{lang === "en" ? "6 services" : "6 Leistungen"}</span>
             <h2 id="service-cards-title" style={{ marginTop: "var(--mm-space-3)" }}>
               {t.cards.title[lang]}
             </h2>

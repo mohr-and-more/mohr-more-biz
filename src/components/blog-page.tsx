@@ -19,7 +19,7 @@ export function BlogPage() {
             color: "var(--mm-color-accent, #E97A2B)",
             marginBottom: 12,
           }}>
-            "Blog"
+            Blog
           </span>
           <h1 style={{
             fontSize: "clamp(32px, 5vw, 48px)",

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | MOHR & MORE",
   },
   description:
-    "Commerce. Technology. Execution. We build companies that scale like software — Gregor Mohr brings trade reality, Gunnar Mohr brings AI-driven execution. Cologne, Germany.",
+    "MOHR & MORE Business is a group of own companies: commerce, telephony, voice, infrastructure — with one system of AI agents. Cologne, Germany.",
   openGraph: {
     type: "website",
     locale: "en_US",

@@ -14,9 +14,10 @@ import type { CaseStudy } from "@/data/cases";
  */
 export function EnReferencesPage() {
   const branches = useMemo(() => {
-    const set = new Set<string>();
-    CASE_STUDIES.forEach((c) => set.add(c.branch));
-    return Array.from(set);
+    // Wert = Filter-Schlüssel (branch), Label = Anzeige (branchLabel, z. B. "SME").
+    const map = new Map<string, string>();
+    CASE_STUDIES.forEach((c) => map.set(c.branch, c.branchLabel));
+    return Array.from(map, ([value, label]) => ({ value, label }));
   }, []);
 
   const [query, setQuery] = useState("");
@@ -36,6 +37,7 @@ export function EnReferencesPage() {
         !q ||
         c.title.toLowerCase().includes(q) ||
         c.branch.toLowerCase().includes(q) ||
+        c.branchLabel.toLowerCase().includes(q) ||
         c.client.toLowerCase().includes(q) ||
         c.tags.some((t) => t.toLowerCase().includes(q));
       const matchesBranch = activeBranch === "all" || c.branch === activeBranch;
@@ -120,22 +122,21 @@ export function EnReferencesPage() {
               </button>
               {branches.map((b) => (
                 <button
-                  key={b}
+                  key={b.value}
                   type="button"
-                  onClick={() => setActiveBranch(b)}
+                  onClick={() => setActiveBranch(b.value)}
                   style={{
                     cursor: "pointer",
-                    background: activeBranch === b ? "var(--mm-color-primary)" : "var(--mm-color-surface)",
-                    color: activeBranch === b ? "var(--mm-color-surface)" : "var(--mm-color-text)",
+                    background: activeBranch === b.value ? "var(--mm-color-primary)" : "var(--mm-color-surface)",
+                    color: activeBranch === b.value ? "var(--mm-color-surface)" : "var(--mm-color-text)",
                     borderColor: "var(--mm-color-border)",
                     border: "1px solid",
                     minHeight: "44px",
                     padding: "0 var(--mm-space-4)",
                     borderRadius: "var(--mm-radius-pill)",
-                    textTransform: "capitalize",
                   }}
                 >
-                  {b}
+                  {b.label}
                 </button>
               ))}
             </div>
@@ -240,8 +241,8 @@ function CaseCard({
       className="mm-case-card mm-card"
       style={{ display: "flex", flexDirection: "column", gap: "var(--mm-space-4)" }}
     >
-      <span className="mm-tag" style={{ alignSelf: "flex-start", textTransform: "capitalize" }}>
-        {caseStudy.branch}
+      <span className="mm-tag" style={{ alignSelf: "flex-start" }}>
+        {caseStudy.branchLabel}
       </span>
       <h3 style={{ margin: 0 }}>{caseStudy.title}</h3>
       <dl
