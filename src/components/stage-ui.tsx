@@ -1,11 +1,14 @@
 import { Fragment, type ReactNode } from "react";
+import type { StageLang } from "@/components/stage-lang";
 
-/** Gemeinsame Bausteine für die Startseite und ihre Unterseiten. */
+/** Gemeinsame Bausteine für die Startseite und ihre Unterseiten (DE und EN). */
 
 export type StageCrumb = { label: string; href?: string };
-export function StageCrumbs({ items }: { items: StageCrumb[] }) {
+
+/** Brotkrumen; die Labels kommen von der aufrufenden Seite, nur der aria-Label ist zweisprachig. */
+export function StageCrumbs({ items, lang = "de" }: { items: StageCrumb[]; lang?: StageLang }) {
   return (
-    <nav className="stage-crumbs" aria-label="Brotkrümelnavigation">
+    <nav className="stage-crumbs" aria-label={lang === "en" ? "Breadcrumb navigation" : "Brotkrümelnavigation"}>
       {items.map((item, index) => (
         <Fragment key={item.label}>
           {index > 0 ? (

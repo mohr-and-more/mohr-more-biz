@@ -3,6 +3,7 @@
 import { useLang } from "@/components/i18n-provider";
 import { translations } from "@/lib/i18n";
 import { SERVICES } from "@/data/services";
+import { SERVICES_EN } from "@/data/services-en";
 
 type IconProps = { name: string; size?: number };
 
@@ -64,11 +65,13 @@ function Icon({ name, size = 28 }: IconProps) {
   }
 }
 
-function ServiceCard({ service }: { service: (typeof SERVICES)[number] }) {
+function ServiceCard({ service, lang }: { service: (typeof SERVICES)[number]; lang: "de" | "en" }) {
   const isDetail = ["beratung", "umsetzung", "wartung"].includes(service.slug);
-  const href = isDetail
-    ? `/leistungen/${service.slug}`
-    : "/leistungen";
+  const base = lang === "en" ? "/en/services" : "/leistungen";
+  const href = isDetail ? `${base}/${service.slug}` : base;
+  // Problem/Lösung/Ergebnis labels + CTA follow the page language; the card
+  // markup is shared by /leistungen and /en/services.
+  const labels = translations.serviceDetail;
   return (
     <article className="mm-card mm-service-card">
       <header style={{ display: "flex", alignItems: "center", gap: "var(--mm-space-3)" }}>
@@ -101,15 +104,15 @@ function ServiceCard({ service }: { service: (typeof SERVICES)[number] }) {
         }}
       >
         <p style={{ margin: 0 }}>
-          <strong style={{ color: "var(--mm-color-text)" }}>Problem:</strong>{" "}
+          <strong style={{ color: "var(--mm-color-text)" }}>{labels.problemTitle[lang]}:</strong>{" "}
           {service.problem}
         </p>
         <p style={{ margin: 0 }}>
-          <strong style={{ color: "var(--mm-color-text)" }}>Lösung:</strong>{" "}
+          <strong style={{ color: "var(--mm-color-text)" }}>{labels.solutionTitle[lang]}:</strong>{" "}
           {service.solution}
         </p>
         <p style={{ margin: 0 }}>
-          <strong style={{ color: "var(--mm-color-text)" }}>Ergebnis:</strong>{" "}
+          <strong style={{ color: "var(--mm-color-text)" }}>{labels.outcomeTitle[lang]}:</strong>{" "}
           {service.outcome}
         </p>
       </div>
@@ -119,9 +122,17 @@ function ServiceCard({ service }: { service: (typeof SERVICES)[number] }) {
           href={href}
           className="mm-btn mm-btn-secondary"
           style={{ minHeight: "44px", padding: "var(--mm-space-2) var(--mm-space-5)" }}
-          aria-label={`Mehr zu ${service.title} erfahren`}
+          aria-label={
+            lang === "en" ? `Learn more about ${service.title}` : `Mehr zu ${service.title} erfahren`
+          }
         >
-          {isDetail ? "Details ansehen →" : "Beratung anfragen →"}
+          {isDetail
+            ? lang === "en"
+              ? "View details →"
+              : "Details ansehen →"
+            : lang === "en"
+              ? "Request a consultation →"
+              : "Beratung anfragen →"}
         </a>
       </footer>
     </article>
@@ -133,25 +144,33 @@ export function LeistungenPage() {
   const t = translations.services;
 
   return (
-    <main>
-      {/* Skip-Link für Tastatur-Nutzer (Plan-Punkt 14) */}
-      <a href="#main" className="mm-skip-link">Zum Hauptinhalt springen</a>
+    <main id="main">
+      {/* Skip-Link nur unter DE: das DE-Layout hat keinen, das EN-Layout bringt seinen eigenen. */}
+      {lang === "de" && (
+        <a href="#main" className="mm-skip-link">
+          Zum Hauptinhalt springen
+        </a>
+      )}
 
       {/* Hero / Einleitung */}
       <section
         className="mm-hero"
         aria-labelledby="leistungen-hero-title"
       >
-        <div className="mm-container" id="main">
+        <div className="mm-container">
           <div className="mm-hero-text">
-            <span className="mm-tag">Leistungen</span>
+            <span className="mm-tag">{lang === "en" ? "Services" : "Leistungen"}</span>
             <h1 id="leistungen-hero-title">
               {t.hero.title[lang]}
             </h1>
             <p>{t.hero.intro[lang]}</p>
             <div className="mm-hero-actions">
               <a
-                href="/kontakt?betreff=Beratung&quelle=/leistungen"
+                href={
+                  lang === "en"
+                    ? "/en/contact?subject=Consultation&source=/en/services"
+                    : "/kontakt?betreff=Beratung&quelle=/leistungen"
+                }
                 className="mm-btn mm-btn-primary"
               >
                 {t.hero.ctaPrimary[lang]}
@@ -194,8 +213,8 @@ export function LeistungenPage() {
               gap: "var(--mm-space-6)",
             }}
           >
-            {SERVICES.map((service) => (
-              <ServiceCard key={service.slug} service={service} />
+            {(lang === "en" ? SERVICES_EN : SERVICES).map((service) => (
+              <ServiceCard key={service.slug} service={service} lang={lang} />
             ))}
           </div>
         </div>
@@ -222,7 +241,11 @@ export function LeistungenPage() {
             {t.cta.text[lang]}
           </p>
           <a
-            href="/kontakt?betreff=Beratung&quelle=/leistungen"
+            href={
+              lang === "en"
+                ? "/en/contact?subject=Consultation&source=/en/services"
+                : "/kontakt?betreff=Beratung&quelle=/leistungen"
+            }
             className="mm-btn mm-btn-primary"
           >
             {t.cta.button[lang]}

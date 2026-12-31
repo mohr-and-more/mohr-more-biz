@@ -1,22 +1,18 @@
 import type { Metadata } from "next";
-import { EnContactPage } from "@/components/en-contact-page";
+import { StageContactPage } from "@/components/stage-contact-page";
 import { SITE } from "@/data/services";
-import "../../design-system.css";
 
 const PAGE_URL = `${SITE.url}/en/contact`;
 
 /**
- * /en/contact — English contact route (MMB-468 / Sub 8)
- *
- * Server-side: emits LocalBusiness + BreadcrumbList JSON-LD with email only
- * (no address or phone: the project has no verified values for them).
- * Client-side: the EnContactPage component handles form submission to
- * /api/kontakt (same endpoint as the DE page).
+ * /en/contact — English contact page in the stage design.
+ * Same component as /kontakt with `lang="en"`; the shared ContactForm posts to
+ * the same endpoint as the German page.
  */
 export const metadata: Metadata = {
-  title: "Contact — MOHR & MORE",
+  title: "Contact",
   description:
-    "We respond within 24 hours. Phone, email, booking or form — pick the channel that suits you. GDPR-compliant, personal, no strings attached.",
+    "Book an intro call, request a pilot or send a message: info@mohr-more.biz, contact form, reply within 24 hours. MOHR & MORE, Cologne.",
   alternates: {
     canonical: PAGE_URL,
     languages: {
@@ -30,28 +26,31 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: PAGE_URL,
     siteName: SITE.name,
-    title: "Contact — MOHR & MORE",
+    title: "Contact | MOHR & MORE",
     description:
-      "We respond within 24 hours. Phone, email, booking or form — pick the channel that suits you.",
+      "Book an intro call, request a pilot or send a message. We reply within 24 hours.",
     images: [
       {
         url: `${SITE.url}/og-image.webp`,
         width: 1200,
         height: 630,
-        alt: "MOHR & MORE Contact",
+        alt: "MOHR & MORE — Contact",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact — MOHR & MORE",
-    description:
-      "We respond within 24 hours. Phone, email, booking or form — pick the channel that suits you.",
+    title: "Contact | MOHR & MORE",
+    description: "Book an intro call, request a pilot or send a message. We reply within 24 hours.",
     images: [`${SITE.url}/og-image.webp`],
   },
   robots: { index: true, follow: true },
 };
 
+/**
+ * LocalBusiness JSON-LD with email and opening hours only — no address or
+ * phone: the project has no verified values for them.
+ */
 function LocalBusinessJsonLd() {
   const data = {
     "@context": "https://schema.org",
@@ -60,7 +59,7 @@ function LocalBusinessJsonLd() {
     name: SITE.name,
     url: SITE.url,
     description:
-      "We build companies that scale like software — Commerce, Technology, Execution.",
+      "A group of its own companies, run on the Zero Human Company framework by Zeronomy.tech.",
     email: "info@mohr-more.biz",
     openingHoursSpecification: [
       {
@@ -77,12 +76,6 @@ function LocalBusinessJsonLd() {
         contactType: "customer service",
         email: "info@mohr-more.biz",
         availableLanguage: ["English", "German"],
-        hoursAvailable: {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-          opens: "08:00",
-          closes: "17:00",
-        },
       },
     ],
     inLanguage: "en",
@@ -95,6 +88,7 @@ function LocalBusinessJsonLd() {
   );
 }
 
+/** BreadcrumbList JSON-LD (EN) — Home > Contact. */
 function BreadcrumbJsonLd() {
   const data = {
     "@context": "https://schema.org",
@@ -117,7 +111,7 @@ export default function Page() {
     <>
       <LocalBusinessJsonLd />
       <BreadcrumbJsonLd />
-      <EnContactPage />
+      <StageContactPage lang="en" />
     </>
   );
 }

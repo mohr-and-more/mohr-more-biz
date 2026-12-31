@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FontStylesheets } from "@/components/font-stylesheets";
 import { StageHeader } from "@/components/stage-header";
-import { STAGE_PAGES, ZERONOMY_URL } from "@/components/stage-data";
+import { StageFooter } from "@/components/stage-footer";
 import "../globals.css";
 import "../design-system.css";
 import "./stage.css";
@@ -59,31 +59,7 @@ export default function StageLayout({ children }: { children: React.ReactNode })
 
         {children}
 
-        <footer className="stage-footer">
-          <div className="stage-footer__inner">
-            <div className="stage-footer__meta">
-              <span>© 2026 MOHR &amp; MORE BUSINESS</span>
-              <span className="stage-footer__note">
-                Zero Human Company · Rahmen von{" "}
-                <a href={ZERONOMY_URL} target="_blank" rel="noopener noreferrer">
-                  Zeronomy.tech
-                </a>
-              </span>
-            </div>
-            <nav className="stage-footer__nav" aria-label="Weitere Seiten">
-              <a href="/">Startseite</a>
-              {STAGE_PAGES.map((page) => (
-                <a key={page.href} href={page.href}>
-                  {page.label}
-                </a>
-              ))}
-            </nav>
-            <div className="stage-footer__legal">
-              <a href="/impressum">Impressum</a>
-              <a href="/datenschutz">Datenschutz</a>
-            </div>
-          </div>
-        </footer>
+        <StageFooter />
       </body>
     </html>
   );

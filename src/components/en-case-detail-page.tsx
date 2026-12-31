@@ -12,11 +12,9 @@ type Props = { caseStudy: CaseStudy };
  */
 export function EnCaseDetailPage({ caseStudy }: Props) {
   return (
-    <main>
-      <a href="#main" className="mm-skip-link">Skip to main content</a>
-
+    <main id="main">
       <section className="mm-hero" aria-labelledby="case-hero-title">
-        <div className="mm-container" id="main">
+        <div className="mm-container">
           <nav aria-label="Breadcrumb" style={{ marginBottom: "var(--mm-space-4)" }}>
             <ol
               style={{

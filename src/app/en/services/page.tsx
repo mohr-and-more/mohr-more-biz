@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LeistungenPage } from "@/components/services-page";
-import { SITE, SERVICES } from "@/data/services";
-import "../../design-system.css";
+import { SITE } from "@/data/services";
+import { SERVICES_EN } from "@/data/services-en";
 
 const PAGE_URL = `${SITE.url}/en/services`;
 
@@ -13,7 +13,7 @@ const PAGE_URL = `${SITE.url}/en/services`;
  * /leistungen, with hreflang pointing back.
  */
 export const metadata: Metadata = {
-  title: "Services — MOHR & MORE",
+  title: "Services",
   description:
     "Strategy, implementation, maintenance and automation for SMEs. Measurable results instead of consultant fluff — MOHR & MORE.",
   alternates: {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: PAGE_URL,
     siteName: SITE.name,
-    title: "Services — MOHR & MORE",
+    title: "Services",
     description:
       "Strategy, implementation, maintenance and automation for SMEs. Measurable results.",
     images: [
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Services — MOHR & MORE",
+    title: "Services",
     description: "Strategy, implementation, maintenance and automation for SMEs.",
     images: [`${SITE.url}/og-image.webp`],
   },
@@ -72,7 +72,7 @@ function ItemListJsonLd() {
   const data = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    itemListElement: SERVICES.slice(0, 6).map((s, i) => ({
+    itemListElement: SERVICES_EN.slice(0, 6).map((s, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: `${PAGE_URL}/${s.slug}`,

@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
-import { CASE_STUDIES, type CaseStudy } from "@/data/cases";
+import { CASE_STUDIES_EN as CASE_STUDIES } from "@/data/cases-en";
+import type { CaseStudy } from "@/data/cases";
 
 /**
  * /en/references — English references overview (MMB-468 / Sub 8)
@@ -47,11 +48,9 @@ export function EnReferencesPage() {
   }, [query, activeBranch]);
 
   return (
-    <main>
-      <a href="#main" className="mm-skip-link">Skip to main content</a>
-
+    <main id="main">
       <section className="mm-hero" aria-labelledby="ref-hero-title">
-        <div className="mm-container" id="main">
+        <div className="mm-container">
           <div className="mm-hero-text">
             <span className="mm-tag">References</span>
             <h1 id="ref-hero-title">Case studies with measurable outcomes.</h1>

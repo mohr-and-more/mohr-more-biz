@@ -1,28 +1,25 @@
 import type { Metadata } from "next";
-import { Hero, Manifest, SystemArchitecture, Principles, Vision, Contact } from "@/components/sections";
+import { StageHomePage } from "@/components/stage-home-page";
 import { SITE } from "@/data/services";
 
 const PAGE_URL = `${SITE.url}/en`;
 
 /**
- * /en — English home page (MMB-468 / Sub 8)
+ * /en — English home page in the stage design.
  *
- * Re-uses the same client components as /, which are fully bilingual via
- * `useLang()`. The I18nProvider auto-detects the URL prefix on mount and
- * switches every section to English without a hard reload.
- *
- * SEO: EN-only hreflang + canonical + OG/Twitter with en_US locale.
+ * Same component as the German start page, switched to English via `lang`.
+ * The German page is the x-default of this pair.
  */
 export const metadata: Metadata = {
-  title: "MOHR & MORE — Commerce. Technology. Execution.",
+  title: { absolute: "MOHR & MORE — Commerce. Technology. Execution." },
   description:
-    "Gregor Mohr and Gunnar Mohr combine trade reality with AI-driven execution. Two complementary profiles. One shared system for modern business models at the intersection of market and infrastructure.",
+    "MOHR & MORE is a group of its own companies, run on the Zero Human Company framework by Zeronomy.tech: 272 AI agents in 15 departments for sales, marketing, support and back office.",
   alternates: {
     canonical: PAGE_URL,
     languages: {
-      de: SITE.url,
+      de: `${SITE.url}/`,
       en: PAGE_URL,
-      "x-default": SITE.url,
+      "x-default": `${SITE.url}/`,
     },
   },
   openGraph: {
@@ -32,7 +29,7 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     title: "MOHR & MORE — Commerce. Technology. Execution.",
     description:
-      "We build companies that scale like software. Commerce. Technology. Execution. Cologne, Germany.",
+      "A group of its own companies, run on the Zero Human Company framework by Zeronomy.tech: 272 AI agents in 15 departments.",
     images: [
       {
         url: `${SITE.url}/og-image.webp`,
@@ -45,7 +42,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "MOHR & MORE — Commerce. Technology. Execution.",
-    description: "We build companies that scale like software.",
+    description:
+      "A group of its own companies, run on the Zero Human Company framework by Zeronomy.tech.",
     images: [`${SITE.url}/og-image.webp`],
   },
   robots: { index: true, follow: true },
@@ -53,8 +51,7 @@ export const metadata: Metadata = {
 
 /**
  * Organization + WebSite JSON-LD for the EN home.
- * Mirrors the Organization schema with @id reused across locales so search
- * engines can merge DE/EN entities.
+ * Reuses the @id of the German page so search engines merge the DE/EN entities.
  */
 function OrganizationJsonLdEn() {
   const data = {
@@ -67,7 +64,7 @@ function OrganizationJsonLdEn() {
         url: SITE.url,
         logo: `${SITE.url}/og-image.webp`,
         description:
-          "We build companies that scale like software — Commerce, Technology, Execution.",
+          "A group of its own companies, run on the Zero Human Company framework by Zeronomy.tech.",
         founder: [
           { "@type": "Person", name: "Gregor Mohr" },
           { "@type": "Person", name: "Gunnar Mohr" },
@@ -80,10 +77,7 @@ function OrganizationJsonLdEn() {
             availableLanguage: ["English", "German"],
           },
         ],
-        sameAs: [
-          "https://linkedin.com/in/gregormohr",
-          "https://linkedin.com/in/gunmo",
-        ],
+        sameAs: ["https://linkedin.com/in/gregormohr", "https://linkedin.com/in/gunmo"],
       },
       {
         "@type": "WebSite",
@@ -103,21 +97,12 @@ function OrganizationJsonLdEn() {
   );
 }
 
-/**
- * BreadcrumbList JSON-LD (en home — single-item root breadcrumb).
- */
+/** BreadcrumbList JSON-LD (EN home — single-item root breadcrumb). */
 function BreadcrumbJsonLd() {
   const data = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: PAGE_URL,
-      },
-    ],
+    itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: PAGE_URL }],
   };
   return (
     <script
@@ -132,19 +117,7 @@ export default function EnHome() {
     <>
       <OrganizationJsonLdEn />
       <BreadcrumbJsonLd />
-      <main>
-        <Hero />
-        <div className="divider" />
-        <Manifest />
-        <div className="divider" />
-        <SystemArchitecture />
-        <div className="divider" />
-        <Principles />
-        <div className="divider" />
-        <Vision />
-        <div className="divider" />
-        <Contact />
-      </main>
+      <StageHomePage lang="en" />
     </>
   );
 }

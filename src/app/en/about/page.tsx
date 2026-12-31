@@ -1,31 +1,20 @@
 import type { Metadata } from "next";
-import { DeUeberUnsPage } from "@/components/about-page";
+import { StageAboutPage } from "@/components/stage-about-page";
 import { SITE } from "@/data/services";
-import "../../design-system.css";
 
 const PAGE_URL = `${SITE.url}/en/about`;
 
-/**
- * /en/about — English About page (MMB-468 / Sub 8)
- *
- * Reuses the fully-bilingual DeUeberUnsPage component, which switches
- * content via the I18nProvider's `useLang()` hook. The server component
- * only ships the EN metadata + JSON-LD.
- *
- * EN-Copy is the rough first-pass translation of the DE placeholder copy.
- * A redaktioneller EN-Pass (Sub 8 follow-up) will polish it once the DE
- * texts are finalized by the client.
- */
+/** /en/about — people and own companies, same component as /ueber-uns with `lang="en"`. */
 export const metadata: Metadata = {
-  title: "About us — MOHR & MORE",
+  title: "About us",
   description:
-    "Four people, one system: meet the MOHR & MORE team — founded in 2009 in Cologne, focused on digitalization and implementation for SMEs.",
+    "Gregor Mohr and Gunnar Mohr lead MOHR & MORE. What already runs without humans here: our own companies such as TerminTelefon.de, VOcura.me™, Trabusco and Alles10Euro.",
   alternates: {
     canonical: PAGE_URL,
     languages: {
-      de: `${SITE.url}/de/ueber-uns`,
+      de: `${SITE.url}/ueber-uns`,
       en: PAGE_URL,
-      "x-default": `${SITE.url}/de/ueber-uns`,
+      "x-default": `${SITE.url}/ueber-uns`,
     },
   },
   openGraph: {
@@ -33,9 +22,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: PAGE_URL,
     siteName: SITE.name,
-    title: "About us — MOHR & MORE",
+    title: "About us | MOHR & MORE",
     description:
-      "Four people, one system. Digitalization & implementation for SMEs.",
+      "Gregor Mohr and Gunnar Mohr lead MOHR & MORE — and what already runs without humans in our own companies.",
     images: [
       {
         url: `${SITE.url}/og-image.webp`,
@@ -47,68 +36,22 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About us — MOHR & MORE",
-    description: "Four people, one system. Digitalization for SMEs.",
+    title: "About us | MOHR & MORE",
+    description:
+      "Gregor Mohr and Gunnar Mohr lead MOHR & MORE — and what already runs without humans in our own companies.",
     images: [`${SITE.url}/og-image.webp`],
   },
   robots: { index: true, follow: true },
 };
 
-/**
- * Organization JSON-LD (EN), English description.
- * No address, phone or founding date: the project has no verified values for them.
- */
-function OrganizationJsonLd() {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${PAGE_URL}#organization`,
-    name: SITE.name,
-    legalName: SITE.name,
-    url: SITE.url,
-    logo: `${SITE.url}/favicon.ico`,
-    founders: [
-      { "@type": "Person", name: "Gregor Mohr" },
-      { "@type": "Person", name: "Gunnar Mohr" },
-    ],
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "customer service",
-      email: "info@mohr-more.biz",
-      availableLanguage: ["Deutsch", "English"],
-    },
-    description:
-      "MOHR & MORE digitalizes sales and administration for SMEs. Strategy, implementation, maintenance and automation from a single source.",
-    sameAs: [],
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
-
-/**
- * BreadcrumbList JSON-LD (EN) — Home > About.
- */
+/** BreadcrumbList JSON-LD (EN) — Home > About us. */
 function BreadcrumbJsonLd() {
   const data = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: `${SITE.url}/en`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "About us",
-        item: PAGE_URL,
-      },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE.url}/en` },
+      { "@type": "ListItem", position: 2, name: "About us", item: PAGE_URL },
     ],
   };
   return (
@@ -122,9 +65,8 @@ function BreadcrumbJsonLd() {
 export default function EnAbout() {
   return (
     <>
-      <OrganizationJsonLd />
       <BreadcrumbJsonLd />
-      <DeUeberUnsPage />
+      <StageAboutPage lang="en" />
     </>
   );
 }

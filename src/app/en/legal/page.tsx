@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import { SITE } from "@/data/services";
-import "../../design-system.css";
 
 const PAGE_URL = `${SITE.url}/en/legal`;
 
 export const metadata: Metadata = {
-  title: "Legal Notice — MOHR & MORE",
+  title: "Legal Notice",
   description:
     "Legal notice and required disclosures for MOHR & MORE Business in accordance with German law.",
   alternates: {
     canonical: PAGE_URL,
     languages: {
       de: `${SITE.url}/impressum`,
-      "x-default": PAGE_URL,
       en: PAGE_URL,
+      "x-default": `${SITE.url}/impressum`,
     },
   },
   openGraph: {
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: PAGE_URL,
     siteName: SITE.name,
-    title: "Legal Notice — MOHR & MORE",
+    title: "Legal Notice",
     description: "Legal notice and required disclosures for MOHR & MORE Business.",
   },
   robots: {
@@ -32,33 +31,33 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="min-h-screen pt-24 pb-16">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <main id="main" className="stage-subpage">
+      <div className="mm-container mm-container--narrow">
         {/* Header */}
-        <header className="mb-12">
-          <p className="mb-2 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+        <header className="stage-subpage__head">
+          <p className="stage-kicker">
             Legal
           </p>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="stage-subpage__title">
             Legal Notice
           </h1>
-          <p className="mt-4 text-lg text-[var(--text-secondary)]">
+          <p className="stage-lead">
             Information according to § 5 TMG (German Teleservices Act)
           </p>
         </header>
 
         {/* Content */}
-        <div className="prose prose-invert prose-lg max-w-none space-y-12">
+        <div className="stage-subpage__body">
           {/* Responsible Party */}
           <section>
-            <h2 className="mb-4 text-2xl font-bold">Responsible Party</h2>
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-6">
-              <p className="font-semibold text-[var(--text)]">MOHR & MORE Business</p>
-              <p className="mt-2 text-[var(--text-secondary)]">
+            <h2>Responsible Party</h2>
+            <div className="stage-glass stage-card">
+              <p className="stage-subpage__fact">MOHR & MORE Business</p>
+              <p>
                 Gunnar Mohr & Gregor Mohr<br />
                 Managing Directors
               </p>
-              <div className="mt-4 space-y-1 text-sm text-[var(--text-secondary)]">
+              <div className="stage-subpage__lines">
                 <p>Cologne, Germany</p>
               </div>
             </div>
@@ -66,18 +65,18 @@ export default function Page() {
 
           {/* Contact */}
           <section>
-            <h2 className="mb-4 text-2xl font-bold">Contact</h2>
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-6">
-              <div className="space-y-2 text-[var(--text-secondary)]">
+            <h2>Contact</h2>
+            <div className="stage-glass stage-card">
+              <div className="stage-subpage__lines">
                 <p>
-                  <strong className="text-[var(--text)]">Email:</strong>{" "}
-                  <a href="mailto:info@mohr-more.biz" className="text-[var(--accent)] hover:underline">
+                  <strong>Email:</strong>{" "}
+                  <a href="mailto:info@mohr-more.biz">
                     info@mohr-more.biz
                   </a>
                 </p>
                 <p>
-                  <strong className="text-[var(--text)]">Website:</strong>{" "}
-                  <a href="https://mohr-more.biz" className="text-[var(--accent)] hover:underline">
+                  <strong>Website:</strong>{" "}
+                  <a href="https://mohr-more.biz">
                     https://mohr-more.biz
                   </a>
                 </p>
@@ -87,8 +86,8 @@ export default function Page() {
 
           {/* Liability for Content */}
           <section>
-            <h2 className="mb-4 text-2xl font-bold">Liability for Content</h2>
-            <div className="space-y-4 text-[var(--text-secondary)]">
+            <h2>Liability for Content</h2>
+            <div className="stage-subpage__text">
               <p>
                 The contents of our pages have been created with the utmost care. 
                 However, we cannot guarantee the accuracy, completeness, or timeliness 
@@ -113,8 +112,8 @@ export default function Page() {
 
           {/* Liability for Links */}
           <section>
-            <h2 className="mb-4 text-2xl font-bold">Liability for Links</h2>
-            <div className="space-y-4 text-[var(--text-secondary)]">
+            <h2>Liability for Links</h2>
+            <div className="stage-subpage__text">
               <p>
                 Our offer contains links to external websites of third parties, 
                 the contents of which are beyond our control. We cannot assume 
@@ -137,8 +136,8 @@ export default function Page() {
 
           {/* Copyright */}
           <section>
-            <h2 className="mb-4 text-2xl font-bold">Copyright</h2>
-            <div className="space-y-4 text-[var(--text-secondary)]">
+            <h2>Copyright</h2>
+            <div className="stage-subpage__text">
               <p>
                 The content and works created by the site operator on these pages 
                 are subject to German copyright law. Duplication, processing, 
@@ -162,8 +161,8 @@ export default function Page() {
 
           {/* Dispute Resolution */}
           <section>
-            <h2 className="mb-4 text-2xl font-bold">Online Dispute Resolution</h2>
-            <div className="space-y-4 text-[var(--text-secondary)]">
+            <h2>Online Dispute Resolution</h2>
+            <div className="stage-subpage__text">
               <p>
                 The European Commission provides a platform for online dispute 
                 resolution (OS):{" "}
@@ -171,7 +170,7 @@ export default function Page() {
                   href="https://ec.europa.eu/consumers/odr/" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[var(--accent)] hover:underline"
+                 
                 >
                   https://ec.europa.eu/consumers/odr/
                 </a>
@@ -188,16 +187,16 @@ export default function Page() {
         </div>
 
         {/* Footer navigation */}
-        <div className="mt-16 flex flex-wrap gap-6 border-t border-[var(--border)] pt-8">
+        <div className="stage-subpage__footer">
           <a 
             href="/en/privacy" 
-            className="font-mono text-sm text-[var(--accent)] hover:underline"
+           
           >
             → Privacy Policy
           </a>
           <a 
             href="/en" 
-            className="font-mono text-sm text-[var(--text-secondary)] hover:text-[var(--text)]"
+           
           >
             → English Homepage
           </a>

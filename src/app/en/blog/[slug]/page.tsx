@@ -4,7 +4,6 @@ import { BlogPostPage } from "@/components/blog-post-page";
 import { BLOG_SLUGS, getPost } from "@/data/blog";
 import { getArticle } from "@/data/blog-articles";
 import { SITE } from "@/data/services";
-import "../../../design-system.css";
 
 type Params = { slug: string };
 
@@ -20,7 +19,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) {
-    return { title: "Article not found — MOHR & MORE" };
+    return { title: "Article not found" };
   }
 
   const url = `${SITE.url}/en/blog/${slug}`;
@@ -28,7 +27,7 @@ export async function generateMetadata({
   const { title, excerpt } = post.locales.en;
 
   return {
-    title: `${title} — MOHR & MORE`,
+    title: `${title}`,
     description: excerpt,
     alternates: {
       canonical: url,
@@ -43,7 +42,7 @@ export async function generateMetadata({
       locale: "en_US",
       url,
       siteName: SITE.name,
-      title: `${title} — MOHR & MORE`,
+      title: `${title}`,
       description: excerpt,
       publishedTime: post.date,
       authors: [post.author],
@@ -58,7 +57,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} — MOHR & MORE`,
+      title: `${title}`,
       description: excerpt,
       images: [`${SITE.url}/og-image.webp`],
     },
@@ -115,7 +114,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   return (
     <>
       <ArticleJsonLd slug={slug} />
-      <BlogPostPage post={post} article={article} lang="en" />
+      <main id="main">
+        <BlogPostPage post={post} article={article} lang="en" />
+      </main>
     </>
   );
 }

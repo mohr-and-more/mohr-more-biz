@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ServiceDetailPage as EnServiceDetailPage } from "@/components/service-detail-page";
-import { DETAIL_SLUGS, SITE, getService } from "@/data/services";
+import { EnServiceDetailPage } from "@/components/en-service-detail-page";
+import { DETAIL_SLUGS, SITE } from "@/data/services";
+import { getServiceEn } from "@/data/services-en";
 import type { ServiceSlug } from "@/data/services";
-import "../../../design-system.css";
 
 type Params = { slug: string };
 
@@ -25,14 +25,14 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = getService(slug);
+  const service = getServiceEn(slug);
   if (!service || !DETAIL_SLUGS.includes(slug as ServiceSlug)) {
-    return { title: "Service not found — MOHR & MORE" };
+    return { title: "Service not found" };
   }
 
   const url = `${SITE.url}/en/services/${slug}`;
   return {
-    title: `${service.title} — MOHR & MORE`,
+    title: `${service.title}`,
     description: service.intro.slice(0, 155),
     alternates: {
       canonical: url,
@@ -47,7 +47,7 @@ export async function generateMetadata({
       locale: "en_US",
       url,
       siteName: SITE.name,
-      title: `${service.title} — MOHR & MORE`,
+      title: `${service.title}`,
       description: service.intro.slice(0, 155),
       images: [
         {
@@ -60,7 +60,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${service.title} — MOHR & MORE`,
+      title: `${service.title}`,
       description: service.intro.slice(0, 155),
       images: [`${SITE.url}/og-image.webp`],
     },
@@ -87,7 +87,7 @@ function BreadcrumbJsonLd({ slug, title }: { slug: string; title: string }) {
 }
 
 function FaqJsonLd({ slug, serviceTitle }: { slug: string; serviceTitle: string }) {
-  const service = getService(slug);
+  const service = getServiceEn(slug);
   if (!service || !service.faqs?.length) return null;
 
   const data = {
@@ -115,7 +115,7 @@ export default async function EnServiceDetail({
   params: Promise<Params>;
 }) {
   const { slug } = await params;
-  const service = getService(slug);
+  const service = getServiceEn(slug);
   if (!service || !DETAIL_SLUGS.includes(slug as ServiceSlug)) {
     notFound();
   }

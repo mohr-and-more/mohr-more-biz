@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EnCaseDetailPage } from "@/components/en-case-detail-page";
-import { CASE_SLUGS, getCase } from "@/data/cases";
+import { CASE_SLUGS } from "@/data/cases";
+import { getCaseEn } from "@/data/cases-en";
 import type { CaseSlug } from "@/data/cases";
 import { SITE } from "@/data/services";
-import "../../../design-system.css";
 
 type Params = { slug: string };
 
@@ -18,14 +18,14 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const cs = getCase(slug);
+  const cs = getCaseEn(slug);
   if (!cs || !CASE_SLUGS.includes(slug as CaseSlug)) {
-    return { title: "Case not found — MOHR & MORE" };
+    return { title: "Case not found" };
   }
 
   const url = `${SITE.url}/en/references/${slug}`;
   return {
-    title: `${cs.title} — MOHR & MORE`,
+    title: `${cs.title}`,
     description: cs.problem.slice(0, 155),
     alternates: {
       canonical: url,
@@ -40,7 +40,7 @@ export async function generateMetadata({
       locale: "en_US",
       url,
       siteName: SITE.name,
-      title: `${cs.title} — MOHR & MORE`,
+      title: `${cs.title}`,
       description: cs.problem.slice(0, 155),
       images: [
         {
@@ -53,7 +53,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${cs.title} — MOHR & MORE`,
+      title: `${cs.title}`,
       description: cs.problem.slice(0, 155),
       images: [`${SITE.url}/og-image.webp`],
     },
@@ -81,7 +81,7 @@ function BreadcrumbJsonLd({ slug, title }: { slug: string; title: string }) {
 
 export default async function Page({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const cs = getCase(slug);
+  const cs = getCaseEn(slug);
   if (!cs || !CASE_SLUGS.includes(slug as CaseSlug)) {
     notFound();
   }

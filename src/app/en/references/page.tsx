@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { EnReferencesPage } from "@/components/en-references-page";
 import { SITE } from "@/data/services";
-import "../../design-system.css";
 
 const PAGE_URL = `${SITE.url}/en/references`;
 
@@ -9,7 +8,7 @@ const PAGE_URL = `${SITE.url}/en/references`;
  * /en/references — English case-studies route (MMB-468 / Sub 8)
  */
 export const metadata: Metadata = {
-  title: "References & Case Studies — MOHR & MORE",
+  title: "References & Case Studies",
   description:
     "Three case studies from SME, crafts and logistics with measurable outcomes. Filter by industry and keyword, full details and approach per project.",
   alternates: {
@@ -25,7 +24,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: PAGE_URL,
     siteName: SITE.name,
-    title: "References & Case Studies — MOHR & MORE",
+    title: "References & Case Studies",
     description:
       "Three case studies from SME, crafts and logistics with measurable outcomes.",
     images: [
@@ -39,7 +38,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "References & Case Studies — MOHR & MORE",
+    title: "References & Case Studies",
     description:
       "Three case studies from SME, crafts and logistics with measurable outcomes.",
     images: [`${SITE.url}/og-image.webp`],
