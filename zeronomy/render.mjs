@@ -82,12 +82,6 @@ function icon(name, cls = "z-icon") {
 // ---------------------------------------------------------------------------
 // Kopf, Kopfzeile, Fußzeile, Rahmen
 // ---------------------------------------------------------------------------
-const FONT_LINKS = [
-  '    <link rel="preconnect" href="https://fonts.googleapis.com" />',
-  '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
-  '    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />',
-].join("\n");
-
 export function renderHead(site, lang, pageKey, meta) {
   const other = lang === "de" ? "en" : "de";
   const ogLocale = lang === "de" ? "de_DE" : "en_US";
@@ -120,7 +114,6 @@ export function renderHead(site, lang, pageKey, meta) {
     `    <meta name="twitter:description" content="${esc(meta.description)}" />`,
     `    <meta name="theme-color" content="${esc(site.meta.themeColor)}" />`,
     '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />',
-    FONT_LINKS,
     `    <link rel="stylesheet" href="${esc(assets.css)}" />`,
     jsonLd,
     meta.extraHead || "",

@@ -32,6 +32,7 @@ npx serve out-zeronomy
 | `site.css` | Designsystem (Papier, Tinte, Kobalt; Geist, Instrument Serif, Geist Mono) |
 | `site.js` | Mobiles Menü, Konsolen-Tabs, Freigabe-Demo, Ablauf-Demo, Agentenfilter, Formular |
 | `favicon.svg` | Paperclip-Marke |
+| `fonts/` | Lokale Schriftarten (Geist, Geist Mono, Instrument Serif; WOFF2, OFL) |
 
 Texte werden als `{ de, en }`-Paare gepflegt (`t(de, en)`), der Build wählt
 die Sprache. Platzhalter `{agents}`, `{departments}`, `{levels}` und
@@ -78,7 +79,8 @@ Formular zeigt dann einen Hinweis und einen E-Mail-Fallback auf
 ## Rechtliches
 
 Betreiberin der Website ist MOHR & MORE Business, Gunnar Mohr & Gregor Mohr,
-Köln (Impressum und Datenschutzerklärung im Build). Externe Ressourcen sind
-die Google Fonts (Geist, Geist Mono, Instrument Serif) und das cookielose
-Cloudflare-Web-Analytics-Skript; Hinweise dazu stehen in der
+Köln (Impressum und Datenschutzerklärung im Build). Die Schriftarten (Geist,
+Geist Mono, Instrument Serif) liegen lokal unter `zeronomy/fonts/` und werden
+mitgebaut; externe Ressource ist nur das cookielose
+Cloudflare-Web-Analytics-Skript. Hinweise dazu stehen in der
 Datenschutzerklärung.

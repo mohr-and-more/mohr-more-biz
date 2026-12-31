@@ -18,7 +18,7 @@
  * alle Preise stehen als „Auf Anfrage“ in den Inhalten.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -374,7 +374,7 @@ async function main() {
   async function writeFileAt(relative, contents) {
     const target = path.join(OUT, relative);
     await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, contents, "utf8");
+    await writeFile(target, contents, typeof contents === "string" ? "utf8" : undefined);
     return target;
   }
 
@@ -390,6 +390,14 @@ async function main() {
   // Assets (Inhalts-Hash im Dateinamen)
   await writeFileAt(path.join("assets", `site.${assetHashes["site.css"]}.css`), assetContents["site.css"]);
   await writeFileAt(path.join("assets", `site.${assetHashes["site.js"]}.js`), assetContents["site.js"]);
+
+  // Lokale Schriftarten (WOFF2) mit ausliefern
+  const fontsDir = path.join(ROOT, "zeronomy", "fonts");
+  const fontFiles = (await readdir(fontsDir)).filter((name) => name.endsWith(".woff2")).sort();
+  if (fontFiles.length === 0) throw new Error("zeronomy/fonts: keine WOFF2-Dateien gefunden.");
+  for (const font of fontFiles) {
+    await writeFileAt(path.join("assets", "fonts", font), await readFile(path.join(fontsDir, font)));
+  }
   const favicon = await readFile(path.join(ROOT, "zeronomy", "favicon.svg"), "utf8");
   await writeFileAt("favicon.svg", favicon);
 
@@ -440,7 +448,7 @@ async function main() {
       "  Referrer-Policy: strict-origin-when-cross-origin",
       "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
       "  Strict-Transport-Security: max-age=31536000",
-      "  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
       "",
       "/assets/*",
       "  Cache-Control: public, max-age=31536000, immutable",

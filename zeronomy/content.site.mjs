@@ -562,8 +562,8 @@ export default {
           id: "schriften",
           title: t("4. Schriftarten", "4. Fonts"),
           html: t(
-            "<p>Diese Website lädt Schriftarten von Google Fonts (Google Ireland Limited, Irland; Google LLC, USA). Dabei wird Ihre IP-Adresse an den Anbieter übertragen. Die Nutzung erfolgt auf Grundlage unseres berechtigten Interesses an einer einheitlichen und lesbaren Darstellung der Website nach Art. 6 Abs. 1 lit. f DSGVO.</p>",
-            "<p>This website loads fonts from Google Fonts (Google Ireland Limited, Ireland; Google LLC, USA). Your IP address is transmitted to the provider. This use is based on our legitimate interest in a consistent and readable presentation of the website under Art. 6 (1) (f) GDPR.</p>",
+            "<p>Diese Website liefert alle Schriftarten (Geist, Geist Mono, Instrument Serif) lokal von unserem eigenen Server aus. Es wird keine Verbindung zu Google Fonts oder anderen Schriftanbietern hergestellt; Ihre IP-Adresse wird dabei nicht an Dritte übertragen.</p>",
+            "<p>This website delivers all fonts (Geist, Geist Mono, Instrument Serif) locally from our own server. No connection is made to Google Fonts or other font providers, and your IP address is not transmitted to third parties for this purpose.</p>",
           ),
         },
         {
