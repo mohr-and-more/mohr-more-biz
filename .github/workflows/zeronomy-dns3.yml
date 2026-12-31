@@ -1,0 +1,39 @@
+name: Zeronomy Pages domains
+
+# Temporary workflow: re-attaches the custom domains to the Pages project so
+# Cloudflare verifies them now that the zone is active and CNAMEs exist.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  domains:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and re-attach custom domains
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          CF="https://api.cloudflare.com/client/v4"
+          cf() { curl -sS -m 40 -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" "$@"; }
+          echo "== domains before =="
+          cf "$CF/accounts/$CF_ACCOUNT/pages/projects/zeronomy/domains" | jq -c '[.result[]? | {name,status,verification_data}]'
+          for host in zeronomy.tech www.zeronomy.tech; do
+            status=$(cf "$CF/accounts/$CF_ACCOUNT/pages/projects/zeronomy/domains" | jq -r --arg h "$host" '.result[]? | select(.name==$h) | .status' | head -n1)
+            echo "-- $host status=$status"
+            if [ "$status" = "active" ]; then
+              echo "ok: already active"
+              continue
+            fi
+            echo "-- delete $host"
+            cf -X DELETE "$CF/accounts/$CF_ACCOUNT/pages/projects/zeronomy/domains/$host" | jq -c '{success, errors}'
+            sleep 2
+            echo "-- add $host"
+            cf -X POST "$CF/accounts/$CF_ACCOUNT/pages/projects/zeronomy/domains" --data "{\"name\":\"$host\"}" | jq -c '{success, errors, result: (.result // {} | {name,status,verification_data})}'
+          done
+          sleep 5
+          echo "== domains after =="
+          cf "$CF/accounts/$CF_ACCOUNT/pages/projects/zeronomy/domains" | jq -c '[.result[]? | {name,status,verification_data}]'
+          echo "== Done =="
