@@ -59,9 +59,14 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages project create zeronomy --production-branch=main
 
+      # Wrangler liest Pages Functions aus ./functions im Arbeitsverzeichnis.
+      # Deshalb aus out-zeronomy heraus deployen, damit die erzeugte
+      # zeronomy-Middleware (www auf Apex) gebündelt wird und nicht die
+      # Middleware aus dem Repo-Wurzelverzeichnis (mohr-more.biz).
       - name: Deploy Zeronomy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy out-zeronomy --project-name=zeronomy --branch=main
+          workingDirectory: out-zeronomy
+          command: pages deploy . --project-name=zeronomy --branch=main

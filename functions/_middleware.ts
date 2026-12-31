@@ -24,20 +24,13 @@ interface MiddlewareContext {
 
 export const onRequest = async (context: MiddlewareContext): Promise<Response> => {
   const url = new URL(context.request.url);
-  const hostHeader = (context.request.headers.get("host") ?? "").split(":")[0].toLowerCase();
-  const requestHost = (url.hostname || hostHeader).toLowerCase();
+  const headerHost = (context.request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  const requestHost = (url.hostname || headerHost).toLowerCase();
 
-  if (requestHost === WWW_HOST || hostHeader === WWW_HOST) {
+  if (requestHost === WWW_HOST || headerHost === WWW_HOST) {
     const target = new URL(`${url.pathname}${url.search}`, `https://${APEX_HOST}`);
     return Response.redirect(target.toString(), 301);
   }
 
-  const response = await context.next();
-  const headers = new Headers(response.headers);
-  headers.set("x-mw-debug", `${APEX_HOST}|${WWW_HOST}|${url.hostname}|${hostHeader}`);
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+  return context.next();
 };
